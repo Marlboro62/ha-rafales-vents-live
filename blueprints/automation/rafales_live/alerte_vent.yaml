@@ -1,0 +1,83 @@
+blueprint:
+  name: Rafales Live - notification d'alerte vent
+  description: >-
+    Envoie une notification quand l'alerte vent de Rafales Live s'allume
+    (dépassement confirmé par plusieurs sources), puis une autre quand elle se termine.
+  domain: automation
+  source_url: https://github.com/Marlboro62/ha-rafales-live/blob/main/blueprints/automation/rafales_live/alerte_vent.yaml
+  input:
+    alerte:
+      name: Capteur d'alerte
+      description: Le capteur binaire « Alerte vent » créé par Rafales Live.
+      selector:
+        entity:
+          filter:
+            - integration: rafales_live
+              domain: binary_sensor
+    notify_device:
+      name: Téléphone à prévenir
+      description: Appareil avec l'application Home Assistant.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    fin_alerte:
+      name: Prévenir aussi à la fin de l'alerte
+      default: true
+      selector:
+        boolean: {}
+    delai:
+      name: Durée minimale avant de prévenir
+      description: Évite les fausses alertes sur une rafale isolée.
+      default:
+        minutes: 0
+      selector:
+        duration: {}
+
+mode: queued
+
+trigger:
+  - platform: state
+    entity_id: !input alerte
+    from: "off"
+    to: "on"
+    for: !input delai
+    id: debut
+  - platform: state
+    entity_id: !input alerte
+    from: "on"
+    to: "off"
+    for:
+      minutes: 15
+    id: fin
+
+variables:
+  alerte: !input alerte
+  fin_alerte: !input fin_alerte
+
+action:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: debut
+        sequence:
+          - domain: mobile_app
+            type: notify
+            device_id: !input notify_device
+            title: "💨 Alerte vent"
+            message: >-
+              {% set p = state_attr(alerte, 'pire_station') or {} %}
+              Rafales jusqu'à {{ p.get('rafale_kmh', '?') }} km/h à {{ p.get('station', '?') }}
+              ({{ p.get('source', '?') }}, {{ p.get('distance_km', '?') }} km).
+              Confirmé par : {{ (state_attr(alerte, 'sources_en_depassement') or []) | join(', ') }}.
+      - conditions:
+          - condition: trigger
+            id: fin
+          - condition: template
+            value_template: "{{ fin_alerte }}"
+        sequence:
+          - domain: mobile_app
+            type: notify
+            device_id: !input notify_device
+            title: "✅ Fin de l'alerte vent"
+            message: "Le vent mesuré est repassé sous les seuils depuis 15 minutes."

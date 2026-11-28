@@ -1,0 +1,13 @@
+{
+  "domain": "rafales_live",
+  "name": "Rafales Live",
+  "codeowners": ["@Marlboro62"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/Marlboro62/ha-rafales-live",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Marlboro62/ha-rafales-live/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

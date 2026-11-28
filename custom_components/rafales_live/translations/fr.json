@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Rafales Live",
+        "description": "Surveille le vent et les rafales mesurés en temps réel autour d'un point. OpenWindMap fonctionne sans clé ; ajoutez les clés des autres sources pour croiser les mesures (voir le README pour les obtenir).",
+        "data": {
+          "name": "Nom",
+          "location": "Zone surveillée (point et rayon)",
+          "gust_threshold": "Seuil de rafale",
+          "avg_threshold": "Seuil de vent moyen",
+          "min_sources": "Sources qui doivent confirmer",
+          "max_age": "Ignorer les mesures plus anciennes que",
+          "scan_interval": "Intervalle de mise à jour",
+          "use_openwindmap": "Utiliser OpenWindMap (sans clé)",
+          "meteofrance_api_key": "Clé API Météo-France (Données d'observation)",
+          "infoclimat_token": "Jeton Infoclimat open data",
+          "infoclimat_stations": "Stations Infoclimat (identifiants séparés par des virgules)",
+          "ffvl_key": "Clé API FFVL (balises)"
+        },
+        "data_description": {
+          "location": "Seules les stations dans ce cercle sont prises en compte.",
+          "min_sources": "L'alerte se déclenche quand des stations d'au moins ce nombre de sources différentes dépassent un seuil. Ramené automatiquement au nombre de sources qui répondent.",
+          "infoclimat_stations": "Exemple : 000DD,07015. L'identifiant figure dans l'adresse de la page de la station sur infoclimat.fr."
+        }
+      }
+    },
+    "error": {
+      "no_source": "Activez au moins une source.",
+      "infoclimat_incomplete": "Infoclimat demande à la fois un jeton et au moins une station.",
+      "invalid_meteofrance_key": "Météo-France refuse cette clé API."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Réglages Rafales Live",
+        "data": {
+          "location": "Zone surveillée (point et rayon)",
+          "gust_threshold": "Seuil de rafale",
+          "avg_threshold": "Seuil de vent moyen",
+          "min_sources": "Sources qui doivent confirmer",
+          "max_age": "Ignorer les mesures plus anciennes que",
+          "scan_interval": "Intervalle de mise à jour",
+          "use_openwindmap": "Utiliser OpenWindMap (sans clé)",
+          "meteofrance_api_key": "Clé API Météo-France (Données d'observation)",
+          "infoclimat_token": "Jeton Infoclimat open data",
+          "infoclimat_stations": "Stations Infoclimat (identifiants séparés par des virgules)",
+          "ffvl_key": "Clé API FFVL (balises)"
+        }
+      }
+    },
+    "error": {
+      "no_source": "Activez au moins une source.",
+      "infoclimat_incomplete": "Infoclimat demande à la fois un jeton et au moins une station.",
+      "invalid_meteofrance_key": "Météo-France refuse cette clé API."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alerte": { "name": "Alerte vent" }
+    },
+    "sensor": {
+      "rafale_max": { "name": "Rafale max" },
+      "vent_moyen_max": { "name": "Vent moyen max" },
+      "direction": { "name": "Direction du vent" },
+      "niveau": {
+        "name": "Niveau d'alerte",
+        "state": { "calme": "Calme", "vigilance": "Vigilance", "alerte": "Alerte" }
+      },
+      "stations": { "name": "Stations dans la zone" },
+      "rafale_openwindmap": { "name": "Rafale max OpenWindMap" },
+      "rafale_meteofrance": { "name": "Rafale max Météo-France" },
+      "rafale_infoclimat": { "name": "Rafale max Infoclimat" },
+      "rafale_ffvl": { "name": "Rafale max FFVL" }
+    }
+  }
+}

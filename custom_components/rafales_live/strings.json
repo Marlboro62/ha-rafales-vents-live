@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Rafales Live",
+        "description": "Monitors live measured wind and gusts around a point. OpenWindMap needs no key; add keys for the other sources to cross-check measurements (see the README).",
+        "data": {
+          "name": "Name",
+          "location": "Monitored area (point and radius)",
+          "gust_threshold": "Gust threshold",
+          "avg_threshold": "Mean wind threshold",
+          "min_sources": "Sources that must confirm",
+          "max_age": "Ignore measurements older than",
+          "scan_interval": "Update interval",
+          "use_openwindmap": "Use OpenWindMap (no key)",
+          "meteofrance_api_key": "Météo-France API key (Observation data)",
+          "infoclimat_token": "Infoclimat open data token",
+          "infoclimat_stations": "Infoclimat stations (comma-separated IDs)",
+          "ffvl_key": "FFVL API key (beacons)"
+        },
+        "data_description": {
+          "location": "Only stations inside this circle are used.",
+          "min_sources": "The alert fires when stations from at least this many different sources exceed a threshold. Automatically lowered to the number of sources that respond.",
+          "infoclimat_stations": "Example: 000DD,07015. The ID is in the station page URL on infoclimat.fr."
+        }
+      }
+    },
+    "error": {
+      "no_source": "Enable at least one source.",
+      "infoclimat_incomplete": "Infoclimat needs both a token and at least one station.",
+      "invalid_meteofrance_key": "Météo-France rejected this API key."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Rafales Live settings",
+        "data": {
+          "location": "Monitored area (point and radius)",
+          "gust_threshold": "Gust threshold",
+          "avg_threshold": "Mean wind threshold",
+          "min_sources": "Sources that must confirm",
+          "max_age": "Ignore measurements older than",
+          "scan_interval": "Update interval",
+          "use_openwindmap": "Use OpenWindMap (no key)",
+          "meteofrance_api_key": "Météo-France API key (Observation data)",
+          "infoclimat_token": "Infoclimat open data token",
+          "infoclimat_stations": "Infoclimat stations (comma-separated IDs)",
+          "ffvl_key": "FFVL API key (beacons)"
+        }
+      }
+    },
+    "error": {
+      "no_source": "Enable at least one source.",
+      "infoclimat_incomplete": "Infoclimat needs both a token and at least one station.",
+      "invalid_meteofrance_key": "Météo-France rejected this API key."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alerte": { "name": "Wind alert" }
+    },
+    "sensor": {
+      "rafale_max": { "name": "Max gust" },
+      "vent_moyen_max": { "name": "Max mean wind" },
+      "direction": { "name": "Wind direction" },
+      "niveau": {
+        "name": "Alert level",
+        "state": { "calme": "Calm", "vigilance": "Watch", "alerte": "Alert" }
+      },
+      "stations": { "name": "Stations in area" },
+      "rafale_openwindmap": { "name": "Max gust OpenWindMap" },
+      "rafale_meteofrance": { "name": "Max gust Météo-France" },
+      "rafale_infoclimat": { "name": "Max gust Infoclimat" },
+      "rafale_ffvl": { "name": "Max gust FFVL" }
+    }
+  }
+}

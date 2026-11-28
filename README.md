@@ -1,0 +1,74 @@
+# Rafales Live
+
+Intégration Home Assistant qui affiche le **vent et les rafales mesurés en temps réel** autour de chez vous, en France. Elle déclenche une **alerte** quand le vent dépasse vos seuils.
+
+Météo-France publie surtout des *prévisions* de vent. Rafales Live lit les **mesures réelles** des stations et croise plusieurs réseaux. Une station en panne ne suffit donc pas à déclencher une fausse alerte.
+
+| Source | Réseau | Clé | Fréquence |
+|---|---|---|---|
+| **OpenWindMap** | Balises Pioupiou / OpenWindMap | aucune | ~4 min |
+| **Météo-France** | Stations officielles (paquet 6 min) | clé API gratuite | 6 min |
+| **Infoclimat** | Stations StatIC + officielles | jeton gratuit | horaire |
+| **FFVL** | Balises des sites de vol libre | clé gratuite sur demande | 5 min |
+
+> Windy, Windguru, Winds-up et Meteociel ne sont pas pris en charge. Ils n'ont pas d'API publique pour les observations, et Meteociel reprend surtout les données Météo-France, déjà incluses.
+
+## Ce que l'intégration crée
+
+| Entité | Rôle |
+|---|---|
+| `binary_sensor.…_alerte_vent` | **Allumé** quand le dépassement est confirmé par assez de sources |
+| `sensor.…_niveau_d_alerte` | `calme` / `vigilance` (une source dépasse) / `alerte` (confirmé) |
+| `sensor.…_rafale_max` | Plus forte rafale dans la zone (km/h), avec la station, la source et la distance en attributs |
+| `sensor.…_vent_moyen_max` | Plus fort vent moyen dans la zone (km/h) |
+| `sensor.…_direction_du_vent` | Direction à la station la plus ventée |
+| `sensor.…_rafale_max_<source>` | Rafale max par source, pour comparer les réseaux |
+| `sensor.…_stations_dans_la_zone` | Diagnostic : nombre de stations et état de chaque source |
+| `geo_location.*` | Un point par station, à afficher sur une carte |
+
+### Comment l'alerte est décidée
+
+1. On garde les stations **dans le cercle** choisi et dont la mesure a **moins de 90 min** (réglable).
+2. Une station est « en dépassement » si sa rafale ≥ seuil de rafale **ou** si son vent moyen ≥ seuil de vent moyen.
+3. **Vigilance** : au moins une station est en dépassement.
+4. **Alerte** : des stations d'au moins *N* **sources différentes** sont en dépassement (*N* = 2 par défaut). Si moins de *N* sources répondent, *N* est ramené à ce nombre. Avec OpenWindMap seul, une seule source suffit donc.
+
+## Installation
+
+### Avec HACS (recommandé)
+1. HACS → menu ⋮ → **Dépôts personnalisés** → ajoutez `https://github.com/Marlboro62/ha-rafales-live`, catégorie **Intégration**.
+2. Installez **Rafales Live**, puis redémarrez Home Assistant.
+
+### À la main
+Copiez `custom_components/rafales_live` dans le dossier `config/custom_components/` de Home Assistant, puis redémarrez.
+
+### Configuration
+**Paramètres → Appareils et services → Ajouter une intégration → Rafales Live**. Choisissez le point et le rayon sur la carte, les seuils, puis les clés des sources. Tout reste modifiable ensuite avec le bouton **Configurer**.
+
+## Obtenir les clés (toutes gratuites)
+
+- **Météo-France** : créez un compte sur [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr). Abonnez-vous à l'API **« Données d'observation »** (*DonneesPubliquesObservation*), puis générez une **clé API** (type *API Key*, pas *OAuth2*) et collez-la dans l'intégration.
+- **Infoclimat** : connectez-vous sur [infoclimat.fr/opendata](https://www.infoclimat.fr/opendata/) et générez un jeton. Le jeton est lié à une **adresse IP** : générez-le pour l'IP publique de votre Home Assistant. Choisissez ensuite les stations proches de chez vous. Leur identifiant figure dans l'adresse de la page de la station, par exemple `000DD` ou `07015`.
+- **FFVL** : demandez une clé à la FFVL. La démarche est décrite sur la [fiche data.gouv.fr des balises FFVL](https://www.data.gouv.fr/datasets/reseau-de-balises-et-donnees-meteo-de-la-ffvl).
+- **OpenWindMap** : rien à faire. Les données sont sous licence ouverte, avec attribution aux contributeurs d'OpenWindMap.
+
+## Carte de tableau de bord
+
+Le fichier [`examples/carte_tableau_de_bord.yaml`](examples/carte_tableau_de_bord.yaml) contient une carte prête à coller : tuile d'alerte, chiffres clés, carte des stations (`geo_location_sources: rafales_live`) et historique sur 24 h.
+
+## Notification sur le téléphone
+
+Importez le blueprint [`blueprints/automation/rafales_live/alerte_vent.yaml`](blueprints/automation/rafales_live/alerte_vent.yaml) : **Paramètres → Automatisations → Blueprints → Importer**, avec l'URL GitHub du fichier. Créez ensuite une automatisation à partir de lui. Vous recevez la rafale la plus forte, la station et les sources qui confirment.
+
+## Limites connues
+
+- Les formats des API Infoclimat et FFVL ont été codés d'après leur documentation publique, sans clé de test. Si une source affiche `erreur` dans le capteur *Stations dans la zone*, ouvrez une issue avec le message.
+- Le paquet Météo-France couvre toute la France à chaque requête (une requête toutes les 5 min, bien sous la limite de l'API).
+
+## Développement
+
+Les tests de la logique (lecture des sources, calcul de l'alerte) n'ont besoin que de Python :
+
+```bash
+python -m unittest discover -s tests -v
+```

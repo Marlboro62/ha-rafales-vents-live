@@ -1,0 +1,31 @@
+# Carte d'exemple pour un tableau de bord (mode « Modifier en YAML » d'une vue ou d'une carte verticale).
+# Remplacez « rafales_live » dans les noms d'entités si vous avez donné un autre nom à l'intégration.
+type: vertical-stack
+cards:
+  - type: tile
+    entity: binary_sensor.rafales_live_alerte_vent
+    name: Alerte vent
+    color: red
+  - type: glance
+    columns: 3
+    entities:
+      - entity: sensor.rafales_live_rafale_max
+        name: Rafale max
+      - entity: sensor.rafales_live_vent_moyen_max
+        name: Vent moyen
+      - entity: sensor.rafales_live_niveau_d_alerte
+        name: Niveau
+  - type: map
+    title: Stations vent en temps réel
+    default_zoom: 9
+    hours_to_show: 0
+    geo_location_sources:
+      - rafales_live
+    entities:
+      - zone.home
+  - type: history-graph
+    title: Rafales sur 24 h
+    hours_to_show: 24
+    entities:
+      - entity: sensor.rafales_live_rafale_max
+      - entity: sensor.rafales_live_vent_moyen_max
