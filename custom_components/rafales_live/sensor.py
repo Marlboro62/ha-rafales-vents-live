@@ -16,7 +16,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import RafalesConfigEntry
 from .coordinator import RafalesCoordinator
 from .entity import RafalesEntity, short_station, station_attrs
-from .logic import LEVELS, SOURCE_LABELS
+from .logic import LEVELS, SOURCE_LABELS, SOURCE_METEOFRANCE
 
 
 async def async_setup_entry(
@@ -30,10 +30,11 @@ async def async_setup_entry(
         LevelSensor(coordinator),
         StationsSensor(coordinator),
     ]
+    # Pas de capteur de rafale Météo-France : son open data ne fournit que le vent moyen.
     entities += [
         SourceGustSensor(coordinator, source)
         for source, enabled in coordinator.enabled_sources().items()
-        if enabled
+        if enabled and source != SOURCE_METEOFRANCE
     ]
     async_add_entities(entities)
 

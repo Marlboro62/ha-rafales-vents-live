@@ -7,7 +7,7 @@ Météo-France publie surtout des *prévisions* de vent. Rafales Live lit les **
 | Source | Réseau | Clé | Fréquence |
 |---|---|---|---|
 | **OpenWindMap** | Balises Pioupiou / OpenWindMap | aucune | ~4 min |
-| **Météo-France** | Stations officielles (paquet 6 min) | clé API gratuite | 6 min |
+| **Météo-France** | Stations officielles (paquet 6 min) — **vent moyen seulement** | clé API gratuite | 6 min |
 | **Infoclimat** | Stations StatIC + officielles | jeton gratuit | horaire |
 | **FFVL** | Balises des sites de vol libre (open data data.gouv.fr) | aucune | 5 min |
 
@@ -22,7 +22,7 @@ Météo-France publie surtout des *prévisions* de vent. Rafales Live lit les **
 | `sensor.…_rafale_max` | Plus forte rafale dans la zone (km/h), avec la station, la source et la distance en attributs |
 | `sensor.…_vent_moyen_max` | Plus fort vent moyen dans la zone (km/h) |
 | `sensor.…_direction_du_vent` | Direction à la station la plus ventée |
-| `sensor.…_rafale_max_<source>` | Rafale max par source, pour comparer les réseaux |
+| `sensor.…_rafale_max_<source>` | Rafale max par source, pour comparer les réseaux (pas pour Météo-France, sans rafales) |
 | `sensor.…_stations_dans_la_zone` | Diagnostic : nombre de stations et état de chaque source |
 | `geo_location.*` | Un point par station, à afficher sur une carte |
 
@@ -62,7 +62,7 @@ Importez le blueprint [`blueprints/automation/rafales_live/alerte_vent.yaml`](bl
 
 ## Limites connues
 
-- Les quatre sources ont été vérifiées sur des données réelles le 28/11/2026. Les petites stations Météo-France ne fournissent parfois que le vent moyen, sans rafale. Si une source affiche `erreur` dans le capteur *Stations dans la zone*, ouvrez une issue avec le message.
+- Les quatre sources ont été vérifiées sur des données réelles le 28/11/2026. L'open data Météo-France ne contient **aucune rafale** (champs `fxi10` et `fxi` vides pour toutes les stations) : Météo-France compte dans l'alerte par son vent moyen, les rafales viennent d'Infoclimat, d'OpenWindMap et de la FFVL. Si une source affiche `erreur` dans le capteur *Stations dans la zone*, ouvrez une issue avec le message.
 - Le paquet Météo-France couvre toute la France à chaque requête (une requête toutes les 5 min, bien sous la limite de l'API).
 
 ## Développement

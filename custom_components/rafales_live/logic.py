@@ -193,13 +193,8 @@ def meteofrance_slots(now: datetime, count: int = 3) -> list[str]:
     ]
 
 
-def parse_meteofrance(payload: Any, names: dict[str, str] | None = None) -> list[Observation]:
-    """DPPaquetObs /v1/paquet/stations/infrahoraire-6m?format=json (ou geojson).
-
-    ff = vent moyen 10 min (m/s), fxi10 = rafale max sur 10 min (m/s).
-    Les champs horaires (fxi, fxy) servent de secours.
-    """
-    names = names or {}
+def _meteofrance_rows(payload: Any) -> list[dict[str, Any]]:
+    """Lignes d'un paquet Météo-France, en JSON (liste) ou en GeoJSON."""
     if isinstance(payload, dict) and "features" in payload:
         rows = []
         for feat in payload["features"]:
@@ -209,10 +204,22 @@ def parse_meteofrance(payload: Any, names: dict[str, str] | None = None) -> list
                 props.setdefault("lon", coords[0])
                 props.setdefault("lat", coords[1])
             rows.append(props)
-    elif isinstance(payload, list):
-        rows = payload
-    else:
-        rows = []
+        return rows
+    if isinstance(payload, list):
+        return [r for r in payload if isinstance(r, dict)]
+    return []
+
+
+def parse_meteofrance(payload: Any, names: dict[str, str] | None = None) -> list[Observation]:
+    """DPPaquetObs /v1/paquet/stations/infrahoraire-6m?format=json (ou geojson).
+
+    ff = vent moyen 10 min (m/s). Les champs de rafale (fxi10 ici, fxi dans le paquet
+    horaire) sont vides pour toutes les stations dans l'open data (constaté le
+    28/11/2026 sur 1 880 et 2 053 stations) : Météo-France ne fournit que le vent moyen.
+    On lit quand même fxi10/fxi au cas où ils seraient remplis un jour.
+    """
+    names = names or {}
+    rows = _meteofrance_rows(payload)
 
     # Le paquet peut contenir plusieurs pas de temps : on garde le plus récent par station.
     latest: dict[str, Observation] = {}
@@ -222,7 +229,7 @@ def parse_meteofrance(payload: Any, names: dict[str, str] | None = None) -> list
         if not sid or lat is None or lon is None:
             continue
         avg = _num(row.get("ff"))
-        gust = _first_num(row, "fxi10", "fxi", "fxy")
+        gust = _first_num(row, "fxi10", "fxi")  # fxy est un vent moyen, pas une rafale
         if avg is None and gust is None:
             continue
         obs = Observation(
