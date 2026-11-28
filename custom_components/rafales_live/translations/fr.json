@@ -13,7 +13,7 @@
           "max_age": "Ignorer les mesures plus anciennes que",
           "scan_interval": "Intervalle de mise à jour",
           "use_openwindmap": "Utiliser OpenWindMap (sans clé)",
-          "meteofrance_api_key": "Clé API Météo-France (Données d'observation)",
+          "meteofrance_api_key": "Clé API Météo-France (Package Observations v1)",
           "infoclimat_token": "Jeton Infoclimat open data",
           "infoclimat_stations": "Stations Infoclimat (identifiants séparés par des virgules)",
           "ffvl_key": "Clé API FFVL (balises)"
@@ -43,7 +43,7 @@
           "max_age": "Ignorer les mesures plus anciennes que",
           "scan_interval": "Intervalle de mise à jour",
           "use_openwindmap": "Utiliser OpenWindMap (sans clé)",
-          "meteofrance_api_key": "Clé API Météo-France (Données d'observation)",
+          "meteofrance_api_key": "Clé API Météo-France (Package Observations v1)",
           "infoclimat_token": "Jeton Infoclimat open data",
           "infoclimat_stations": "Stations Infoclimat (identifiants séparés par des virgules)",
           "ffvl_key": "Clé API FFVL (balises)"

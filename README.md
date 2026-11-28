@@ -47,7 +47,7 @@ Copiez `custom_components/rafales_live` dans le dossier `config/custom_component
 
 ## Obtenir les clés (toutes gratuites)
 
-- **Météo-France** : créez un compte sur [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr). Abonnez-vous à l'API **« Données d'observation »** (*DonneesPubliquesObservation*), puis générez une **clé API** (type *API Key*, pas *OAuth2*) et collez-la dans l'intégration.
+- **Météo-France** : créez un compte sur [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr). Abonnez-vous à l'API **« Package Observations » version v1** (et non « Données d'observation »), puis générez une **clé API** (type *API Key*, pas *OAuth2*) et collez-la dans l'intégration.
 - **Infoclimat** : connectez-vous sur [infoclimat.fr/opendata](https://www.infoclimat.fr/opendata/) et générez un jeton. Le jeton est lié à une **adresse IP** : générez-le pour l'IP publique de votre Home Assistant. Choisissez ensuite les stations proches de chez vous. Leur identifiant figure dans l'adresse de la page de la station, par exemple `000DD` ou `07015`.
 - **FFVL** : demandez une clé à la FFVL. La démarche est décrite sur la [fiche data.gouv.fr des balises FFVL](https://www.data.gouv.fr/datasets/reseau-de-balises-et-donnees-meteo-de-la-ffvl).
 - **OpenWindMap** : rien à faire. Les données sont sous licence ouverte, avec attribution aux contributeurs d'OpenWindMap.

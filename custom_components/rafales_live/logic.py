@@ -169,7 +169,7 @@ def parse_openwindmap(payload: dict[str, Any]) -> list[Observation]:
 
 
 def parse_meteofrance_station_names(csv_text: str) -> dict[str, str]:
-    """DPObs /v1/liste-stations : CSV séparé par « ; » (Id_station;...;Nom_usuel;...)."""
+    """DPPaquetObs /v1/liste-stations : CSV séparé par « ; » (Id_station;...;Nom_usuel;...)."""
     names: dict[str, str] = {}
     reader = csv.DictReader(io.StringIO(csv_text.lstrip("﻿")), delimiter=";")
     for row in reader:
@@ -181,7 +181,7 @@ def parse_meteofrance_station_names(csv_text: str) -> dict[str, str]:
 
 
 def parse_meteofrance(payload: Any, names: dict[str, str] | None = None) -> list[Observation]:
-    """DPObs /v1/paquet/stations/infrahoraire-6m?format=json (ou geojson).
+    """DPPaquetObs /v1/paquet/stations/infrahoraire-6m?format=json (ou geojson).
 
     ff = vent moyen 10 min (m/s), fxi10 = rafale max sur 10 min (m/s).
     Les champs horaires (fxi, fxy) servent de secours.

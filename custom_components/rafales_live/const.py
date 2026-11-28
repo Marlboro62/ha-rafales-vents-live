@@ -28,7 +28,9 @@ DEFAULT_MAX_AGE = 90  # minutes
 DEFAULT_SCAN_INTERVAL = 5  # minutes
 
 URL_OPENWINDMAP = "https://api.pioupiou.fr/v1/live-with-meta/all"
-URL_MF_BASE = "https://public-api.meteofrance.fr/public/DPObs/v1"
+# API « Package Observations » v1 du portail Météo-France (DPPaquetObs) :
+# un seul abonnement donne la liste des stations et le paquet national 6 min.
+URL_MF_BASE = "https://public-api.meteofrance.fr/public/DPPaquetObs/v1"
 URL_MF_STATIONS = f"{URL_MF_BASE}/liste-stations"
 URL_MF_OBS = f"{URL_MF_BASE}/paquet/stations/infrahoraire-6m"
 URL_INFOCLIMAT = "https://www.infoclimat.fr/opendata/"
