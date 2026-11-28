@@ -100,7 +100,11 @@ class StationLocation(CoordinatorEntity[RafalesCoordinator], GeolocationEvent):
         if near is None:
             return {}
         obs = near.obs
+        values = [v for v in (obs.wind_gust, obs.wind_avg) if v is not None]
         return {
+            # Valeur courte pour l'étiquette de la carte (label_mode: attribute) :
+            # la rafale, ou le vent moyen pour les stations sans rafale (Météo-France).
+            "vent_max_kmh": round(max(values)) if values else None,
             "source_mesure": SOURCE_LABELS.get(obs.source, obs.source),
             "vent_moyen_kmh": obs.wind_avg,
             "rafale_kmh": obs.wind_gust,

@@ -19,8 +19,12 @@ cards:
     title: Stations vent en temps réel
     default_zoom: 9
     hours_to_show: 0
+    cluster: false
     geo_location_sources:
-      - rafales_live
+      # Chaque point affiche sa vitesse : rafale, ou vent moyen si la station n'a pas de rafale.
+      - source: rafales_live
+        label_mode: attribute
+        attribute: vent_max_kmh
     entities:
       - zone.home
   - type: history-graph
