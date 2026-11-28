@@ -93,7 +93,7 @@ L'intégration fournit sa propre carte, chargée automatiquement : rien à insta
 
 ```yaml
 type: custom:rafales-live-card
-entity: binary_sensor.rafales_live_alerte_vent
+entity: binary_sensor.rafales_vents_live_alerte_vent
 ```
 
 Elle reprend le style bleu nuit des cartes MyElectricalData. On y trouve :
@@ -107,7 +107,7 @@ Elle reprend le style bleu nuit des cartes MyElectricalData. On y trouve :
 
 | Option | Défaut | Description |
 |---|---|---|
-| `entity` | — | Le capteur **Alerte vent** de l'intégration |
+| `entity` | — | Le capteur **Alerte vent** de l'intégration. Son nom dépend du nom donné à l'intégration : `binary_sensor.rafales_vents_live_alerte_vent` par défaut. S'il n'existe pas, la carte prend automatiquement le capteur d'alerte de l'intégration. |
 | `title` | `Vent en direct` | Titre de la carte |
 | `theme` | `v2` | `v2` : bleu nuit ; `auto` : bleu nuit ou clair selon le mode de Home Assistant ; `ha` : couleurs du thème Home Assistant |
 | `historique` | `24` | Heures dans le graphique ; `0` le masque |

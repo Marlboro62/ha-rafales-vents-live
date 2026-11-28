@@ -3,17 +3,17 @@
 type: vertical-stack
 cards:
   - type: tile
-    entity: binary_sensor.rafales_live_alerte_vent
+    entity: binary_sensor.rafales_vents_live_alerte_vent
     name: Alerte vent
     color: red
   - type: glance
     columns: 3
     entities:
-      - entity: sensor.rafales_live_rafale_max
+      - entity: sensor.rafales_vents_live_rafale_max
         name: Rafale max
-      - entity: sensor.rafales_live_vent_moyen_max
+      - entity: sensor.rafales_vents_live_vent_moyen_max
         name: Vent moyen
-      - entity: sensor.rafales_live_niveau_d_alerte
+      - entity: sensor.rafales_vents_live_niveau_d_alerte
         name: Niveau
   - type: map
     title: Stations vent en temps réel
@@ -31,5 +31,5 @@ cards:
     title: Rafales sur 24 h
     hours_to_show: 24
     entities:
-      - entity: sensor.rafales_live_rafale_max
-      - entity: sensor.rafales_live_vent_moyen_max
+      - entity: sensor.rafales_vents_live_rafale_max
+      - entity: sensor.rafales_vents_live_vent_moyen_max

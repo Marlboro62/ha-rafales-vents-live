@@ -4,7 +4,7 @@
  * tuiles, historique 24 h cliquable et stations les plus ventées.
  *
  *   type: custom:rafales-live-card
- *   entity: binary_sensor.rafales_live_alerte_vent
+ *   entity: binary_sensor.rafales_vents_live_alerte_vent
  *   # facultatif :
  *   title: Vent en direct
  *   theme: v2            # v2 (bleu nuit) | auto (clair si Home Assistant est en mode clair) | ha (thème HA)
@@ -12,7 +12,7 @@
  *   stations: 8          # stations les plus ventées dans la liste (0 : pas de liste)
  *   font_size: 100       # taille du texte, de 70 à 150 %
  */
-const CARD_VERSION = "1.0.0";
+const CARD_VERSION = "1.0.1";
 
 const DEFAUTS = { title: "", theme: "v2", historique: 24, stations: 8, font_size: 100 };
 
@@ -56,7 +56,7 @@ class RafalesLiveCard extends HTMLElement {
     const e = Object.values(hass.entities || {}).find(
       (x) => x.platform === "rafales_live" && x.entity_id.startsWith("binary_sensor.")
     );
-    return { entity: e?.entity_id || "binary_sensor.rafales_live_alerte_vent" };
+    return { entity: e?.entity_id || "binary_sensor.rafales_vents_live_alerte_vent" };
   }
 
   static getConfigForm() {
@@ -136,11 +136,24 @@ class RafalesLiveCard extends HTMLElement {
 
   /* ---------------------------------------------------------------- données */
 
+  // Capteur d'alerte effectif : celui de la configuration, ou, s'il n'existe pas (intégration
+  // rajoutée sous un autre nom), le premier capteur d'alerte de l'intégration.
+  _alerteId() {
+    const h = this._hass;
+    const id = this._config.entity;
+    if (!h || h.states[id]) return id;
+    const repli = Object.values(h.entities || {}).find(
+      (e) => e.platform === "rafales_live" && e.translation_key === "alerte" && h.states[e.entity_id]
+    );
+    return repli ? repli.entity_id : id;
+  }
+
   // { alerte: id, niveau: id, rafale_max: id, ... } : capteurs du même appareil que l'alerte
   _capteurs() {
     const h = this._hass;
-    const out = { alerte: this._config.entity };
-    const dev = h?.entities?.[this._config.entity]?.device_id;
+    const alerte = this._alerteId();
+    const out = { alerte };
+    const dev = h?.entities?.[alerte]?.device_id;
     if (!dev) return out;
     for (const e of Object.values(h.entities)) {
       if (e.device_id !== dev || !e.translation_key) continue;
@@ -213,9 +226,9 @@ class RafalesLiveCard extends HTMLElement {
     if (!root || !this._hass) return;
     const theme = themeClass(c.theme, this._hass);
     const fs = Math.min(150, Math.max(70, Number(c.font_size) || 100)) / 100;
-    const alerte = this._hass.states[c.entity];
+    const alerte = this._hass.states[this._alerteId()];
     if (!alerte) {
-      root.innerHTML = `${STYLE}<ha-card class="${theme}" style="--fs:${fs}"><div class="vide">Entité introuvable : ${esc(c.entity)}</div></ha-card>`;
+      root.innerHTML = `${STYLE}<ha-card class="${theme}" style="--fs:${fs}"><div class="vide">Entité introuvable : ${esc(c.entity)}<br>Choisissez le capteur « Alerte vent » de Rafales Vents Live dans l'éditeur de la carte.</div></ha-card>`;
       return;
     }
     const a = alerte.attributes;
