@@ -9,7 +9,7 @@ Météo-France publie surtout des *prévisions* de vent. Rafales Live lit les **
 | **OpenWindMap** | Balises Pioupiou / OpenWindMap | aucune | ~4 min |
 | **Météo-France** | Stations officielles (paquet 6 min) | clé API gratuite | 6 min |
 | **Infoclimat** | Stations StatIC + officielles | jeton gratuit | horaire |
-| **FFVL** | Balises des sites de vol libre | clé gratuite sur demande | 5 min |
+| **FFVL** | Balises des sites de vol libre (open data data.gouv.fr) | aucune | 5 min |
 
 > Windy, Windguru, Winds-up et Meteociel ne sont pas pris en charge. Ils n'ont pas d'API publique pour les observations, et Meteociel reprend surtout les données Météo-France, déjà incluses.
 
@@ -45,11 +45,11 @@ Copiez `custom_components/rafales_live` dans le dossier `config/custom_component
 ### Configuration
 **Paramètres → Appareils et services → Ajouter une intégration → Rafales Live**. Choisissez le point et le rayon sur la carte, les seuils, puis les clés des sources. Tout reste modifiable ensuite avec le bouton **Configurer**.
 
-## Obtenir les clés (toutes gratuites)
+## Obtenir les clés (gratuites)
 
 - **Météo-France** : créez un compte sur [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr). Abonnez-vous à l'API **« Package Observations » version v1** (et non « Données d'observation »), puis générez une **clé API** (type *API Key*, pas *OAuth2*) et collez-la dans l'intégration.
 - **Infoclimat** : connectez-vous sur [infoclimat.fr/opendata](https://www.infoclimat.fr/opendata/) et générez un jeton. Le jeton est lié à une **adresse IP** : générez-le pour l'IP publique de votre Home Assistant. Choisissez ensuite les stations proches de chez vous. Leur identifiant figure dans l'adresse de la page de la station, par exemple `000DD` ou `07015`.
-- **FFVL** : demandez une clé à la FFVL. La démarche est décrite sur la [fiche data.gouv.fr des balises FFVL](https://www.data.gouv.fr/datasets/reseau-de-balises-et-donnees-meteo-de-la-ffvl).
+- **FFVL** : rien à faire. Les balises sont publiées en open data sur [data.gouv.fr](https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre), sans clé (Licence Ouverte Etalab). Elles sont surtout en montagne et sur le littoral : vérifiez qu'il y en a près de chez vous sur [balisemeteo.com](https://www.balisemeteo.com).
 - **OpenWindMap** : rien à faire. Les données sont sous licence ouverte, avec attribution aux contributeurs d'OpenWindMap.
 
 ## Carte de tableau de bord
@@ -62,7 +62,7 @@ Importez le blueprint [`blueprints/automation/rafales_live/alerte_vent.yaml`](bl
 
 ## Limites connues
 
-- Les formats des API Infoclimat et FFVL ont été codés d'après leur documentation publique, sans clé de test. Si une source affiche `erreur` dans le capteur *Stations dans la zone*, ouvrez une issue avec le message.
+- Les quatre sources ont été vérifiées sur des données réelles le 28/11/2026. Les petites stations Météo-France ne fournissent parfois que le vent moyen, sans rafale. Si une source affiche `erreur` dans le capteur *Stations dans la zone*, ouvrez une issue avec le message.
 - Le paquet Météo-France couvre toute la France à chaque requête (une requête toutes les 5 min, bien sous la limite de l'API).
 
 ## Développement

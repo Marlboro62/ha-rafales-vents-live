@@ -15,7 +15,6 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
     CONF_AVG_THRESHOLD,
-    CONF_FFVL_KEY,
     CONF_GUST_THRESHOLD,
     CONF_INFOCLIMAT_STATIONS,
     CONF_INFOCLIMAT_TOKEN,
@@ -24,6 +23,7 @@ from .const import (
     CONF_METEOFRANCE_KEY,
     CONF_MIN_SOURCES,
     CONF_SCAN_INTERVAL,
+    CONF_USE_FFVL,
     CONF_USE_OPENWINDMAP,
     DEFAULT_AVG_THRESHOLD,
     DEFAULT_GUST_THRESHOLD,
@@ -99,9 +99,9 @@ def _schema(hass: HomeAssistant, current: dict[str, Any], with_name: bool) -> vo
                 CONF_INFOCLIMAT_STATIONS,
                 description={"suggested_value": current.get(CONF_INFOCLIMAT_STATIONS)},
             ): str,
-            vol.Optional(
-                CONF_FFVL_KEY, description={"suggested_value": current.get(CONF_FFVL_KEY)}
-            ): SECRET,
+            vol.Required(
+                CONF_USE_FFVL, default=current.get(CONF_USE_FFVL, True)
+            ): selector.BooleanSelector(),
         }
     )
     return vol.Schema(fields)
@@ -109,7 +109,7 @@ def _schema(hass: HomeAssistant, current: dict[str, Any], with_name: bool) -> vo
 
 def _clean(user_input: dict[str, Any]) -> dict[str, Any]:
     data = dict(user_input)
-    for key in (CONF_METEOFRANCE_KEY, CONF_INFOCLIMAT_TOKEN, CONF_INFOCLIMAT_STATIONS, CONF_FFVL_KEY):
+    for key in (CONF_METEOFRANCE_KEY, CONF_INFOCLIMAT_TOKEN, CONF_INFOCLIMAT_STATIONS):
         # On garde "" plutôt que de supprimer la clé : une clé vidée dans les options
         # doit bien écraser l'ancienne valeur de la configuration initiale.
         data[key] = (data.get(key) or "").strip()
@@ -128,7 +128,7 @@ async def _validate(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, str]
         data.get(CONF_USE_OPENWINDMAP)
         or data.get(CONF_METEOFRANCE_KEY)
         or (has_ic and has_ic_stations)
-        or data.get(CONF_FFVL_KEY)
+        or data.get(CONF_USE_FFVL)
     ):
         errors["base"] = "no_source"
 

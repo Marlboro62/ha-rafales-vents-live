@@ -16,7 +16,7 @@
           "meteofrance_api_key": "Clé API Météo-France (Package Observations v1)",
           "infoclimat_token": "Jeton Infoclimat open data",
           "infoclimat_stations": "Stations Infoclimat (identifiants séparés par des virgules)",
-          "ffvl_key": "Clé API FFVL (balises)"
+          "use_ffvl": "Utiliser les balises FFVL (sans clé)"
         },
         "data_description": {
           "location": "Seules les stations dans ce cercle sont prises en compte.",
@@ -46,7 +46,7 @@
           "meteofrance_api_key": "Clé API Météo-France (Package Observations v1)",
           "infoclimat_token": "Jeton Infoclimat open data",
           "infoclimat_stations": "Stations Infoclimat (identifiants séparés par des virgules)",
-          "ffvl_key": "Clé API FFVL (balises)"
+          "use_ffvl": "Utiliser les balises FFVL (sans clé)"
         }
       }
     },

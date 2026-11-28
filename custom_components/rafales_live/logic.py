@@ -293,7 +293,10 @@ def parse_infoclimat(payload: dict[str, Any]) -> list[Observation]:
 
 
 def parse_ffvl(beacons: Any, readings: Any) -> list[Observation]:
-    """data.ffvl.fr/api : liste des balises + derniers relevés (km/h, heure de Paris)."""
+    """balises.json + releves.json de l'open data FFVL (km/h).
+
+    Les dates ont un fuseau (« 2026-11-28T20:29:44+01:00 ») ; sans fuseau, heure de Paris.
+    """
 
     def _rows(data: Any) -> list[dict[str, Any]]:
         if isinstance(data, list):
@@ -310,7 +313,7 @@ def parse_ffvl(beacons: Any, readings: Any) -> list[Observation]:
     for rec in _rows(readings):
         sid = _id(rec)
         info = meta.get(sid)
-        if not sid or info is None:
+        if not sid or info is None or str(info.get("en_maintenance") or 0) not in ("0", ""):
             continue
         lat, lon = _num(info.get("latitude")), _num(info.get("longitude"))
         if lat is None or lon is None:

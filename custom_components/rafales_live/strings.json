@@ -16,7 +16,7 @@
           "meteofrance_api_key": "Météo-France API key (Package Observations v1)",
           "infoclimat_token": "Infoclimat open data token",
           "infoclimat_stations": "Infoclimat stations (comma-separated IDs)",
-          "ffvl_key": "FFVL API key (beacons)"
+          "use_ffvl": "Use FFVL beacons (no key)"
         },
         "data_description": {
           "location": "Only stations inside this circle are used.",
@@ -46,7 +46,7 @@
           "meteofrance_api_key": "Météo-France API key (Package Observations v1)",
           "infoclimat_token": "Infoclimat open data token",
           "infoclimat_stations": "Infoclimat stations (comma-separated IDs)",
-          "ffvl_key": "FFVL API key (beacons)"
+          "use_ffvl": "Use FFVL beacons (no key)"
         }
       }
     },

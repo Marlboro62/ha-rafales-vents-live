@@ -16,7 +16,6 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import (
     CONF_AVG_THRESHOLD,
-    CONF_FFVL_KEY,
     CONF_GUST_THRESHOLD,
     CONF_INFOCLIMAT_STATIONS,
     CONF_INFOCLIMAT_TOKEN,
@@ -25,6 +24,7 @@ from .const import (
     CONF_METEOFRANCE_KEY,
     CONF_MIN_SOURCES,
     CONF_SCAN_INTERVAL,
+    CONF_USE_FFVL,
     CONF_USE_OPENWINDMAP,
     DEFAULT_AVG_THRESHOLD,
     DEFAULT_GUST_THRESHOLD,
@@ -36,7 +36,8 @@ from .const import (
     LOGGER,
     META_REFRESH,
     REQUEST_TIMEOUT,
-    URL_FFVL,
+    URL_FFVL_BEACONS,
+    URL_FFVL_READINGS,
     URL_INFOCLIMAT,
     URL_MF_OBS,
     URL_MF_STATIONS,
@@ -138,7 +139,7 @@ class RafalesCoordinator(DataUpdateCoordinator[RafalesData]):
             SOURCE_METEOFRANCE: bool(s.get(CONF_METEOFRANCE_KEY)),
             SOURCE_INFOCLIMAT: bool(s.get(CONF_INFOCLIMAT_TOKEN))
             and bool(parse_station_list(s.get(CONF_INFOCLIMAT_STATIONS))),
-            SOURCE_FFVL: bool(s.get(CONF_FFVL_KEY)),
+            SOURCE_FFVL: bool(s.get(CONF_USE_FFVL, True)),
         }
 
     # ------------------------------------------------------------------ HTTP
@@ -235,15 +236,10 @@ class RafalesCoordinator(DataUpdateCoordinator[RafalesData]):
         return parse_infoclimat(payload)
 
     async def _fetch_ffvl(self) -> list[Observation]:
-        key = self.settings[CONF_FFVL_KEY]
         if self._ffvl_beacons is None or self._stale(self._ffvl_beacons_at):
-            self._ffvl_beacons = await self._get(
-                URL_FFVL, params={"base": "balises", "r": "list", "mode": "json", "key": key}
-            )
+            self._ffvl_beacons = await self._get(URL_FFVL_BEACONS)
             self._ffvl_beacons_at = datetime.now(timezone.utc)
-        readings = await self._get(
-            URL_FFVL, params={"base": "balises", "r": "releves_meteo", "mode": "json", "key": key}
-        )
+        readings = await self._get(URL_FFVL_READINGS)
         return parse_ffvl(self._ffvl_beacons, readings)
 
     # ------------------------------------------------------------------ cycle

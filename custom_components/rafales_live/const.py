@@ -18,7 +18,7 @@ CONF_USE_OPENWINDMAP = "use_openwindmap"
 CONF_METEOFRANCE_KEY = "meteofrance_api_key"
 CONF_INFOCLIMAT_TOKEN = "infoclimat_token"
 CONF_INFOCLIMAT_STATIONS = "infoclimat_stations"
-CONF_FFVL_KEY = "ffvl_key"
+CONF_USE_FFVL = "use_ffvl"
 
 DEFAULT_RADIUS_M = 30_000
 DEFAULT_GUST_THRESHOLD = 80
@@ -34,7 +34,10 @@ URL_MF_BASE = "https://public-api.meteofrance.fr/public/DPPaquetObs/v1"
 URL_MF_STATIONS = f"{URL_MF_BASE}/liste-stations"
 URL_MF_OBS = f"{URL_MF_BASE}/paquet/stations/infrahoraire-6m"
 URL_INFOCLIMAT = "https://www.infoclimat.fr/opendata/"
-URL_FFVL = "https://data.ffvl.fr/api/"
+# Open data FFVL sur data.gouv.fr, sans clé. Ces liens permanents redirigent vers
+# la dernière version publiée (balises : 1 fois/jour, relevés : toutes les 5 min).
+URL_FFVL_BEACONS = "https://www.data.gouv.fr/fr/datasets/r/8d795154-9145-4ab2-99de-6768a36f31ea"
+URL_FFVL_READINGS = "https://www.data.gouv.fr/fr/datasets/r/047b2ab9-627f-4e5f-9d68-5b948433c61d"
 
 # Les listes de stations changent rarement : on les relit une fois par jour.
 META_REFRESH = timedelta(hours=24)
