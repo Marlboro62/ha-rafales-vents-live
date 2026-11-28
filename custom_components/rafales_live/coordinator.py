@@ -50,6 +50,7 @@ from .logic import (
     Observation,
     Summary,
     aggregate,
+    meteofrance_slots,
     parse_ffvl,
     parse_infoclimat,
     parse_meteofrance,
@@ -162,7 +163,11 @@ class RafalesCoordinator(DataUpdateCoordinator[RafalesData]):
                 if resp.status == 429:
                     raise SourceError("trop de requêtes (HTTP 429)")
                 if resp.status >= 400:
-                    raise SourceError(f"HTTP {resp.status}")
+                    # On garde le début de la réponse : les API y expliquent souvent l'erreur.
+                    body = " ".join((await resp.text()).split())[:200]
+                    raise SourceError(f"HTTP {resp.status}" + (f" : {body}" if body else ""))
+                if resp.status == 204:
+                    return None  # pas (encore) de données pour cette requête
                 if as_text:
                     return await resp.text()
                 return await resp.json(content_type=None)
@@ -190,8 +195,25 @@ class RafalesCoordinator(DataUpdateCoordinator[RafalesData]):
                 self._mf_names_at = datetime.now(timezone.utc)
             except SourceError as err:
                 LOGGER.debug("Liste des stations Météo-France indisponible : %s", err)
-        payload = await self._get(URL_MF_OBS, params={"format": "json"}, headers=headers)
-        return parse_meteofrance(payload, self._mf_names)
+        # Le paquet national est publié par pas de 6 min, avec un peu de retard :
+        # on demande les derniers pas un par un, puis sans date en dernier recours.
+        errors: list[str] = []
+        for date in [*meteofrance_slots(datetime.now(timezone.utc)), None]:
+            params = {"format": "json"}
+            if date:
+                params["date"] = date
+            try:
+                payload = await self._get(URL_MF_OBS, params=params, headers=headers)
+            except SourceError as err:
+                if "clé refusée" in str(err):
+                    raise
+                errors.append(f"{date or 'sans date'} → {err}")
+                continue
+            observations = parse_meteofrance(payload, self._mf_names)
+            if observations:
+                return observations
+            errors.append(f"{date or 'sans date'} → aucune donnée")
+        raise SourceError(" | ".join(errors[-2:]))
 
     async def _fetch_infoclimat(self) -> list[Observation]:
         today = datetime.now(timezone.utc).date()

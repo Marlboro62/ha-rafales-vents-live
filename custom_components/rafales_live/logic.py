@@ -180,6 +180,19 @@ def parse_meteofrance_station_names(csv_text: str) -> dict[str, str]:
     return names
 
 
+def meteofrance_slots(now: datetime, count: int = 3) -> list[str]:
+    """Derniers pas de 6 min publiés, du plus récent au plus ancien (format attendu par l'API).
+
+    Le pas en cours n'est jamais publié tout de suite : on commence au pas précédent.
+    """
+    now = now.astimezone(timezone.utc).replace(second=0, microsecond=0)
+    current = now.replace(minute=now.minute - now.minute % 6)
+    return [
+        (current - timedelta(minutes=6 * (i + 1))).strftime("%Y-%m-%dT%H:%M:00Z")
+        for i in range(count)
+    ]
+
+
 def parse_meteofrance(payload: Any, names: dict[str, str] | None = None) -> list[Observation]:
     """DPPaquetObs /v1/paquet/stations/infrahoraire-6m?format=json (ou geojson).
 

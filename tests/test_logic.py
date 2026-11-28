@@ -76,6 +76,15 @@ class ParseTests(unittest.TestCase):
         o = result[0]
         self.assertEqual((o.name, o.wind_avg, o.wind_gust, o.direction), ("Lille-Lesquin", 54.0, 90.0, 260))
 
+    def test_meteofrance_slots(self):
+        now = datetime(2026, 11, 28, 19, 16, 22, tzinfo=timezone.utc)
+        self.assertEqual(
+            logic.meteofrance_slots(now),
+            ["2026-11-28T19:06:00Z", "2026-11-28T19:00:00Z", "2026-11-28T18:54:00Z"],
+        )
+        midnight = datetime(2026, 11, 29, 0, 2, tzinfo=timezone.utc)
+        self.assertEqual(logic.meteofrance_slots(midnight, 1), ["2026-11-28T23:54:00Z"])
+
     def test_meteofrance_geojson(self):
         payload = {"features": [{"geometry": {"coordinates": [3.09, 50.57]},
                                  "properties": {"geo_id_insee": "1", "ff": 1, "fxi10": 2}}]}
