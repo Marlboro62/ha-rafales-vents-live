@@ -1,4 +1,4 @@
-"""Base commune des entités Rafales Live."""
+"""Base commune des entités Rafales Vents Live."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ class RafalesEntity(CoordinatorEntity[RafalesCoordinator]):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
-            manufacturer="Rafales Live",
+            manufacturer="Rafales Vents Live",
             model="Agrégateur de stations vent",
             entry_type=DeviceEntryType.SERVICE,
         )

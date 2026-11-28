@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Rafales Live",
+        "title": "Rafales Vents Live",
         "description": "Monitors live measured wind and gusts around a point. OpenWindMap needs no key; add keys for the other sources to cross-check measurements (see the README).",
         "data": {
           "name": "Name",
@@ -36,7 +36,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Rafales Live settings",
+        "title": "Rafales Vents Live settings",
         "data": {
           "location": "Monitored area (point and radius)",
           "gust_threshold": "Gust threshold",

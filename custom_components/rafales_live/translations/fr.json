@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Rafales Live",
+        "title": "Rafales Vents Live",
         "description": "Surveille le vent et les rafales mesurés en temps réel autour d'un point. OpenWindMap fonctionne sans clé ; ajoutez les clés des autres sources pour croiser les mesures (voir le README pour les obtenir).",
         "data": {
           "name": "Nom",
@@ -36,7 +36,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Réglages Rafales Live",
+        "title": "Réglages Rafales Vents Live",
         "data": {
           "location": "Zone surveillée (point et rayon)",
           "gust_threshold": "Seuil de rafale",

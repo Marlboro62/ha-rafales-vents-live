@@ -1,4 +1,4 @@
-"""Constantes de Rafales Live."""
+"""Constantes de Rafales Vents Live."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import logging
 from datetime import timedelta
 
 DOMAIN = "rafales_live"
-VERSION = "0.4.2"
+VERSION = "0.4.3"
 # Carte Lovelace fournie avec l'intégration, chargée automatiquement
 CARD_URL = f"/{DOMAIN}/rafales-live-card.js"
 LOGGER = logging.getLogger(__package__)

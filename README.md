@@ -1,10 +1,10 @@
 # Rafales Vents Live
 
-<img src="custom_components/rafales_live/brand/icon@2x.png" alt="Icône Rafales Live" width="128">
+<img src="custom_components/rafales_live/brand/icon@2x.png" alt="Icône Rafales Vents Live" width="128">
 
 Intégration Home Assistant qui affiche le **vent et les rafales mesurés en temps réel** autour de chez vous, en France. Elle déclenche une **alerte** quand le vent dépasse vos seuils.
 
-Météo-France publie surtout des *prévisions* de vent. Rafales Live lit les **mesures réelles** des stations et croise plusieurs réseaux. Une station en panne ne suffit donc pas à déclencher une fausse alerte.
+Météo-France publie surtout des *prévisions* de vent. Rafales Vents Live lit les **mesures réelles** des stations et croise plusieurs réseaux. Une station en panne ne suffit donc pas à déclencher une fausse alerte.
 
 | Source | Réseau | Clé | Fréquence |
 |---|---|---|---|
@@ -40,13 +40,13 @@ Météo-France publie surtout des *prévisions* de vent. Rafales Live lit les **
 
 ### Avec HACS (recommandé)
 1. HACS → menu ⋮ → **Dépôts personnalisés** → ajoutez `https://github.com/Marlboro62/ha-rafales-vents-live`, catégorie **Intégration**.
-2. Installez **Rafales Live**, puis redémarrez Home Assistant.
+2. Installez **Rafales Vents Live**, puis redémarrez Home Assistant.
 
 ### À la main
 Copiez `custom_components/rafales_live` dans le dossier `config/custom_components/` de Home Assistant, puis redémarrez.
 
 ### Configuration
-**Paramètres → Appareils et services → Ajouter une intégration → Rafales Live**. Choisissez le point et le rayon sur la carte, les seuils, puis les clés des sources. Tout reste modifiable ensuite avec le bouton **Configurer**.
+**Paramètres → Appareils et services → Ajouter une intégration → Rafales Vents Live**. Choisissez le point et le rayon sur la carte, les seuils, puis les clés des sources. Tout reste modifiable ensuite avec le bouton **Configurer**.
 
 ## Obtenir les clés (gratuites)
 
@@ -55,9 +55,9 @@ Copiez `custom_components/rafales_live` dans le dossier `config/custom_component
 - **FFVL** : rien à faire. Les balises sont publiées en open data sur [data.gouv.fr](https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre), sans clé (Licence Ouverte Etalab). Elles sont surtout en montagne et sur le littoral : vérifiez qu'il y en a près de chez vous sur [balisemeteo.com](https://www.balisemeteo.com).
 - **OpenWindMap** : rien à faire. Les données sont sous licence ouverte, avec attribution aux contributeurs d'OpenWindMap.
 
-## Carte Lovelace « Rafales Live »
+## Carte Lovelace « Rafales Vents Live »
 
-L'intégration fournit sa propre carte, chargée automatiquement : rien à installer en plus. Dans un tableau de bord, choisissez **Ajouter une carte → « Rafales Live »**, ou en YAML :
+L'intégration fournit sa propre carte, chargée automatiquement : rien à installer en plus. Dans un tableau de bord, choisissez **Ajouter une carte → « Rafales Vents Live »**, ou en YAML :
 
 ```yaml
 type: custom:rafales-live-card

@@ -1,4 +1,4 @@
-"""Rafales Live : vent et rafales mesurés en temps réel en France."""
+"""Rafales Vents Live : vent et rafales mesurés en temps réel en France."""
 
 from __future__ import annotations
 

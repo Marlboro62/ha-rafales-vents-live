@@ -1,5 +1,5 @@
 /*
- * Carte « Rafales Live » pour l'intégration du même nom, dans le style des cartes MyElectricalData
+ * Carte « Rafales Vents Live » pour l'intégration du même nom, dans le style des cartes MyElectricalData
  * (bleu nuit) : en-tête avec l'état des sources, bloc principal (niveau d'alerte, rafale max),
  * tuiles, historique 24 h cliquable et stations les plus ventées.
  *
@@ -12,7 +12,7 @@
  *   stations: 8          # stations les plus ventées dans la liste (0 : pas de liste)
  *   font_size: 100       # taille du texte, de 70 à 150 %
  */
-const CARD_VERSION = "0.4.2";
+const CARD_VERSION = "0.4.3";
 
 const DEFAUTS = { title: "", theme: "v2", historique: 24, stations: 8, font_size: 100 };
 
@@ -94,7 +94,7 @@ class RafalesLiveCard extends HTMLElement {
   }
 
   setConfig(config) {
-    if (!config.entity) throw new Error("Indiquez « entity » : le capteur Alerte vent de l'intégration Rafales Live");
+    if (!config.entity) throw new Error("Indiquez « entity » : le capteur Alerte vent de l'intégration Rafales Vents Live");
     this._config = { ...DEFAUTS, ...config };
     this._sig = null;
     this._serie = "rafale_max"; // courbe affichée
@@ -609,7 +609,7 @@ if (!customElements.get("rafales-live-card")) {
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "rafales-live-card",
-    name: "Rafales Live",
+    name: "Rafales Vents Live",
     description: "Vent et rafales mesurés en temps réel : niveau d'alerte, rafale max, direction, historique et stations",
     preview: true,
     documentationURL: "https://github.com/Marlboro62/ha-rafales-vents-live",

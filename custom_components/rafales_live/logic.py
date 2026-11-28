@@ -1,4 +1,4 @@
-"""Logique pure de Rafales Live : lecture des sources et calcul de l'alerte.
+"""Logique pure de Rafales Vents Live : lecture des sources et calcul de l'alerte.
 
 Ce module n'importe rien de Home Assistant, pour pouvoir être testé seul.
 Toutes les vitesses sont en km/h, toutes les dates en UTC (datetime avec fuseau).

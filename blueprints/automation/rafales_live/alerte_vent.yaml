@@ -1,14 +1,14 @@
 blueprint:
-  name: Rafales Live - notification d'alerte vent
+  name: Rafales Vents Live - notification d'alerte vent
   description: >-
-    Envoie une notification quand l'alerte vent de Rafales Live s'allume
+    Envoie une notification quand l'alerte vent de Rafales Vents Live s'allume
     (dépassement confirmé par plusieurs sources), puis une autre quand elle se termine.
   domain: automation
   source_url: https://github.com/Marlboro62/ha-rafales-vents-live/blob/main/blueprints/automation/rafales_live/alerte_vent.yaml
   input:
     alerte:
       name: Capteur d'alerte
-      description: Le capteur binaire « Alerte vent » créé par Rafales Live.
+      description: Le capteur binaire « Alerte vent » créé par Rafales Vents Live.
       selector:
         entity:
           filter:

@@ -60,7 +60,7 @@ def _schema(
     }
     fields: dict[Any, Any] = {}
     if with_name:
-        fields[vol.Required(CONF_NAME, default=current.get(CONF_NAME, "Rafales Live"))] = str
+        fields[vol.Required(CONF_NAME, default=current.get(CONF_NAME, "Rafales Vents Live"))] = str
     fields.update(
         {
             vol.Required(CONF_LOCATION, default=location): selector.LocationSelector(
