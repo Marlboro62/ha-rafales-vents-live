@@ -246,7 +246,10 @@ def parse_meteofrance(payload: Any, names: dict[str, str] | None = None) -> list
 
 
 def parse_infoclimat(payload: dict[str, Any]) -> list[Observation]:
-    """infoclimat.fr/opendata (format json) : vent_moyen / vent_rafales en km/h, dh_utc en UTC."""
+    """infoclimat.fr/opendata (format json) : vent_moyen / vent_rafales(_10min) en km/h, dh_utc en UTC.
+
+    Malgré son nom, « hourly » contient des relevés toutes les 10 min.
+    """
     meta: dict[str, dict[str, Any]] = {}
     for st in payload.get("stations") or []:
         meta[str(st.get("id"))] = st
@@ -263,7 +266,8 @@ def parse_infoclimat(payload: dict[str, Any]) -> list[Observation]:
         best: Observation | None = None
         for rec in records:
             avg = _num(rec.get("vent_moyen"))
-            gust = _num(rec.get("vent_rafales"))
+            # Les stations récentes ne remplissent que la rafale max sur 10 min.
+            gust = _first_num(rec, "vent_rafales", "vent_rafales_10min")
             if avg is None and gust is None:
                 continue
             when = _parse_time(rec.get("dh_utc"))

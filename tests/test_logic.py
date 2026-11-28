@@ -107,6 +107,20 @@ class ParseTests(unittest.TestCase):
         o = logic.parse_infoclimat(payload)[0]
         self.assertEqual((o.name, o.wind_avg, o.wind_gust, o.direction), ("Arras", 30.5, 61.0, 240))
 
+    def test_infoclimat_gust_10min_fallback(self):
+        # Forme réelle observée le 28/11/2026 : vent_rafales vide, vent_rafales_10min rempli.
+        payload = {
+            "status": "OK",
+            "stations": [{"id": "STATIC9999", "name": "Station test", "latitude": 48.40, "longitude": -4.40}],
+            "hourly": {
+                "STATIC9999": [{"id_station": "STATIC9999", "dh_utc": "2026-11-28 19:20:00", "vent_moyen": 0.8,
+                                "vent_rafales": None, "vent_rafales_10min": 19.3, "vent_direction": 113}],
+                "_params": ["STATIC9999"],
+            },
+        }
+        o = logic.parse_infoclimat(payload)[0]
+        self.assertEqual((o.wind_avg, o.wind_gust, o.direction), (0.8, 19.3, 113))
+
     def test_ffvl_paris_time(self):
         beacons = [{"idBalise": "12", "nom": "Mont", "latitude": "45.1", "longitude": "6.1"}]
         readings = [{"idbalise": "12", "date": "2026-11-28 19:00:00", "vitesseVentMoy": "25",
