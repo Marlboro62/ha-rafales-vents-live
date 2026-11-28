@@ -9,10 +9,10 @@
     "http",
     "frontend"
   ],
-  "documentation": "https://github.com/Marlboro62/ha-rafales-live",
+  "documentation": "https://github.com/Marlboro62/ha-rafales-vents-live",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/Marlboro62/ha-rafales-live/issues",
+  "issue_tracker": "https://github.com/Marlboro62/ha-rafales-vents-live/issues",
   "requirements": [],
-  "version": "0.4.1"
+  "version": "0.4.2"
 }

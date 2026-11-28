@@ -12,7 +12,7 @@
  *   stations: 8          # stations les plus ventées dans la liste (0 : pas de liste)
  *   font_size: 100       # taille du texte, de 70 à 150 %
  */
-const CARD_VERSION = "0.4.0";
+const CARD_VERSION = "0.4.2";
 
 const DEFAUTS = { title: "", theme: "v2", historique: 24, stations: 8, font_size: 100 };
 
@@ -612,7 +612,7 @@ if (!customElements.get("rafales-live-card")) {
     name: "Rafales Live",
     description: "Vent et rafales mesurés en temps réel : niveau d'alerte, rafale max, direction, historique et stations",
     preview: true,
-    documentationURL: "https://github.com/Marlboro62/ha-rafales-live",
+    documentationURL: "https://github.com/Marlboro62/ha-rafales-vents-live",
   });
   console.info(`%c RAFALES-LIVE-CARD %c ${CARD_VERSION} `, "background:#1d93e3;color:#fff", "");
 }

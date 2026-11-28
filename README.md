@@ -39,7 +39,7 @@ Météo-France publie surtout des *prévisions* de vent. Rafales Live lit les **
 ## Installation
 
 ### Avec HACS (recommandé)
-1. HACS → menu ⋮ → **Dépôts personnalisés** → ajoutez `https://github.com/Marlboro62/ha-rafales-live`, catégorie **Intégration**.
+1. HACS → menu ⋮ → **Dépôts personnalisés** → ajoutez `https://github.com/Marlboro62/ha-rafales-vents-live`, catégorie **Intégration**.
 2. Installez **Rafales Live**, puis redémarrez Home Assistant.
 
 ### À la main
@@ -71,7 +71,7 @@ Elle reprend le style bleu nuit des cartes MyElectricalData. On y trouve :
 - l'historique sur 24 h, où l'on clique sur la tuile Rafale ou Vent moyen, puis sur un point ;
 - la liste des stations les plus ventées.
 
-🎮 **[Essayer la démo en ligne](https://marlboro62.github.io/ha-rafales-live/docs/demo.html)** : la vraie carte avec des données simulées (calme, vigilance, alerte ; bleu nuit ou clair).
+🎮 **[Essayer la démo en ligne](https://marlboro62.github.io/ha-rafales-vents-live/docs/demo.html)** : la vraie carte avec des données simulées (calme, vigilance, alerte ; bleu nuit ou clair).
 
 | Option | Défaut | Description |
 |---|---|---|
