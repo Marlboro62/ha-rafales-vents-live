@@ -30,6 +30,7 @@
     <button data-niveau="alerte">Alerte</button>
     <button data-theme="v2" class="on">Bleu nuit</button>
     <button data-theme="light">Clair</button>
+    <button data-compact="1">Compact</button>
   </div>
   <rafales-live-card id="carte"></rafales-live-card>
 </main>
@@ -102,8 +103,10 @@
   const carte = document.getElementById("carte");
   let scenario = "calme";
   let theme = "v2";
+  let compact = false;
   const appliquer = () => {
-    carte.setConfig({ entity: "binary_sensor.rafales_live_alerte_vent", theme: theme === "light" ? "auto" : "v2" });
+    carte.setConfig({ entity: "binary_sensor.rafales_live_alerte_vent", theme: theme === "light" ? "auto" : "v2",
+      ...(compact ? { show_hero: false, tiles_horizontal: true, stations_open: false } : {}) });
     carte._histoAt = 0;
     carte.hass = hassPour(scenario, theme !== "light");
     document.body.classList.toggle("clair", theme === "light");
@@ -114,8 +117,9 @@
     b.addEventListener("click", () => {
       if (b.dataset.niveau) scenario = b.dataset.niveau;
       if (b.dataset.theme) theme = b.dataset.theme;
+      if (b.dataset.compact) compact = !compact;
       document.querySelectorAll("button").forEach((x) =>
-        x.classList.toggle("on", x.dataset.niveau ? x.dataset.niveau === scenario : x.dataset.theme === theme));
+        x.classList.toggle("on", x.dataset.niveau ? x.dataset.niveau === scenario : x.dataset.compact ? compact : x.dataset.theme === theme));
       appliquer();
     })
   );

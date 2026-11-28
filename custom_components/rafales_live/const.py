@@ -6,7 +6,7 @@ import logging
 from datetime import timedelta
 
 DOMAIN = "rafales_live"
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 # Carte Lovelace fournie avec l'intégration, chargée automatiquement
 CARD_URL = f"/{DOMAIN}/rafales-live-card.js"
 LOGGER = logging.getLogger(__package__)

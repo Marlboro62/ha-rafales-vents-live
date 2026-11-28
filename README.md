@@ -109,10 +109,32 @@ Elle reprend le style bleu nuit des cartes MyElectricalData. On y trouve :
 |---|---|---|
 | `entity` | — | Le capteur **Alerte vent** de l'intégration. Son nom dépend du nom donné à l'intégration : `binary_sensor.rafales_vents_live_alerte_vent` par défaut. S'il n'existe pas, la carte prend automatiquement le capteur d'alerte de l'intégration. |
 | `title` | `Vent en direct` | Titre de la carte |
-| `theme` | `v2` | `v2` : bleu nuit ; `auto` : bleu nuit ou clair selon le mode de Home Assistant ; `ha` : couleurs du thème Home Assistant |
-| `historique` | `24` | Heures dans le graphique ; `0` le masque |
-| `stations` | `8` | Stations les plus ventées dans la liste ; `0` la masque |
-| `font_size` | `100` | Taille du texte, de 70 à 150 % |
+| `theme` | `v2` | `v2` : style MyElectricalData (bleu nuit) ; `auto` : bleu nuit ou clair selon Home Assistant ; `ha` : thème Home Assistant |
+| `font_size` | `100` | Taille de la police, de 70 à 150 % |
+| `show_sources` | `true` | État des sources dans l'en-tête |
+| `show_hero` | `true` | Bloc principal : niveau d'alerte, rafale max, barre jusqu'au seuil |
+| `show_tiles` | `true` | Les tuiles |
+| `tile_rafale` / `tile_moyen` / `tile_direction` / `tile_stations` | `true` | Chaque tuile séparément |
+| `tiles_horizontal` | `false` | Toutes les tuiles sur une seule ligne, même sur téléphone, plus compactes (gagne de la hauteur) |
+| `show_chart` | `true` | Section **Historique** |
+| `chart_open` | `true` | Section Historique ouverte au départ (rabattable d'un clic, état mémorisé dans le navigateur) |
+| `historique` | `24` | Heures dans le graphique |
+| `show_stations` | `true` | Section **Stations les plus ventées** |
+| `stations_open` | `true` | Section ouverte au départ (rabattable d'un clic, état mémorisé dans le navigateur) |
+| `stations` | `8` | Nombre de stations dans la liste |
+| `show_footer` | `true` | Pied de carte (sources, heure de mise à jour) |
+
+Tout se règle aussi dans l'**éditeur visuel** de la carte.
+
+Exemple compact :
+
+```yaml
+type: custom:rafales-live-card
+entity: binary_sensor.rafales_vents_live_alerte_vent
+show_hero: false
+tiles_horizontal: true
+stations_open: false
+```
 
 ## Carte de tableau de bord (cartes intégrées à Home Assistant)
 

@@ -7,14 +7,91 @@
  *   entity: binary_sensor.rafales_vents_live_alerte_vent
  *   # facultatif :
  *   title: Vent en direct
- *   theme: v2            # v2 (bleu nuit) | auto (clair si Home Assistant est en mode clair) | ha (thème HA)
- *   historique: 24       # heures dans le graphique (0 : pas de graphique)
- *   stations: 8          # stations les plus ventées dans la liste (0 : pas de liste)
- *   font_size: 100       # taille du texte, de 70 à 150 %
+ *   theme: v2               # v2 (bleu nuit) | auto (clair ou sombre selon Home Assistant) | ha (thème HA)
+ *   font_size: 100          # taille du texte, de 70 à 150 %
+ *   show_sources: true      # état des sources dans l'en-tête
+ *   show_hero: true         # bloc principal : niveau d'alerte, rafale max, barre jusqu'au seuil
+ *   show_tiles: true        # tuiles, chacune masquable : tile_rafale, tile_moyen, tile_direction, tile_stations
+ *   tiles_horizontal: false # toutes les tuiles sur une seule ligne, même sur téléphone
+ *   show_chart: true        # section « Historique » ; chart_open: true = ouverte au départ (rabattable d'un clic)
+ *   historique: 24          # heures dans le graphique
+ *   show_stations: true     # section « Stations les plus ventées » ; stations_open: true = ouverte au départ
+ *   stations: 8             # nombre de stations dans la liste
+ *   show_footer: true       # pied de carte (sources, heure de mise à jour)
  */
-const CARD_VERSION = "1.0.1";
+const CARD_VERSION = "1.1.0";
 
-const DEFAUTS = { title: "", theme: "v2", historique: 24, stations: 8, font_size: 100 };
+const DEFAUTS = {
+  title: "",
+  theme: "v2",
+  font_size: 100,
+  show_sources: true,
+  show_hero: true,
+  show_tiles: true,
+  tile_rafale: true,
+  tile_moyen: true,
+  tile_direction: true,
+  tile_stations: true,
+  tiles_horizontal: false,
+  show_chart: true,
+  chart_open: true,
+  historique: 24,
+  show_stations: true,
+  stations_open: true,
+  stations: 8,
+  show_footer: true,
+};
+
+// État replié / déplié des sections, mémorisé dans le navigateur (comme eau-card et gazpar-card)
+const PLIS_CLE = "rafales-live-card:sections";
+
+const SCHEMA = [
+  { name: "entity", required: true, selector: { entity: { domain: "binary_sensor", integration: "rafales_live" } } },
+  { name: "title", selector: { text: {} } },
+  { name: "theme", selector: { select: { mode: "dropdown", options: [
+    { value: "v2", label: "Style MyElectricalData (bleu nuit)" },
+    { value: "auto", label: "Style MyElectricalData, clair ou sombre selon Home Assistant" },
+    { value: "ha", label: "Thème Home Assistant (clair ou sombre)" },
+  ] } } },
+  { name: "font_size", selector: { number: { min: 70, max: 150, step: 5, mode: "slider", unit_of_measurement: "%" } } },
+  { name: "show_sources", selector: { boolean: {} } },
+  { name: "show_hero", selector: { boolean: {} } },
+  { name: "show_tiles", selector: { boolean: {} } },
+  { name: "tile_rafale", selector: { boolean: {} } },
+  { name: "tile_moyen", selector: { boolean: {} } },
+  { name: "tile_direction", selector: { boolean: {} } },
+  { name: "tile_stations", selector: { boolean: {} } },
+  { name: "tiles_horizontal", selector: { boolean: {} } },
+  { name: "show_chart", selector: { boolean: {} } },
+  { name: "chart_open", selector: { boolean: {} } },
+  { name: "historique", selector: { number: { min: 1, max: 72, step: 1, mode: "slider", unit_of_measurement: "h" } } },
+  { name: "show_stations", selector: { boolean: {} } },
+  { name: "stations_open", selector: { boolean: {} } },
+  { name: "stations", selector: { number: { min: 1, max: 20, step: 1, mode: "slider" } } },
+  { name: "show_footer", selector: { boolean: {} } },
+];
+
+const LABELS = {
+  entity: "Capteur « Alerte vent » de Rafales Vents Live",
+  title: "Titre (par défaut : Vent en direct)",
+  theme: "Couleurs de la carte",
+  font_size: "Taille de la police (100 % = taille d'origine)",
+  show_sources: "Afficher l'état des sources dans l'en-tête (Météo-France, Infoclimat, OpenWindMap, FFVL)",
+  show_hero: "Afficher le bloc principal (niveau d'alerte, rafale max, barre jusqu'au seuil)",
+  show_tiles: "Afficher les tuiles",
+  tile_rafale: "Tuile « Rafale max »",
+  tile_moyen: "Tuile « Vent moyen max »",
+  tile_direction: "Tuile « Direction »",
+  tile_stations: "Tuile « Stations »",
+  tiles_horizontal: "Tuiles sur une seule ligne, même sur téléphone (plus compact : gagne de la hauteur)",
+  show_chart: "Afficher la section « Historique »",
+  chart_open: "Section « Historique » ouverte au départ (rabattable d'un clic sur la carte)",
+  historique: "Historique affiché",
+  show_stations: "Afficher la section « Stations les plus ventées »",
+  stations_open: "Section « Stations les plus ventées » ouverte au départ (rabattable d'un clic sur la carte)",
+  stations: "Nombre de stations dans la liste",
+  show_footer: "Afficher le pied de carte (sources, heure de mise à jour)",
+};
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -60,55 +137,28 @@ class RafalesLiveCard extends HTMLElement {
   }
 
   static getConfigForm() {
-    return {
-      schema: [
-        { name: "entity", required: true, selector: { entity: { domain: "binary_sensor", integration: "rafales_live" } } },
-        { name: "title", selector: { text: {} } },
-        {
-          name: "theme",
-          selector: {
-            select: {
-              mode: "dropdown",
-              options: [
-                { value: "v2", label: "Bleu nuit (style MyElectricalData)" },
-                { value: "auto", label: "Bleu nuit ou clair, selon Home Assistant" },
-                { value: "ha", label: "Couleurs du thème Home Assistant" },
-              ],
-            },
-          },
-        },
-        { name: "historique", selector: { number: { min: 0, max: 72, step: 1, unit_of_measurement: "h", mode: "slider" } } },
-        { name: "stations", selector: { number: { min: 0, max: 20, step: 1, mode: "slider" } } },
-        { name: "font_size", selector: { number: { min: 70, max: 150, step: 5, unit_of_measurement: "%", mode: "slider" } } },
-      ],
-      computeLabel: (s) =>
-        ({
-          entity: "Capteur « Alerte vent »",
-          title: "Titre (facultatif)",
-          theme: "Couleurs de la carte",
-          historique: "Heures dans le graphique (0 : masqué)",
-          stations: "Stations les plus ventées (0 : masquées)",
-          font_size: "Taille du texte",
-        })[s.name],
-    };
+    return { schema: SCHEMA, computeLabel: (x) => LABELS[x.name] };
   }
 
   setConfig(config) {
     if (!config.entity) throw new Error("Indiquez « entity » : le capteur Alerte vent de l'intégration Rafales Vents Live");
     this._config = { ...DEFAUTS, ...config };
+    // Avant la 1.1.0, « historique: 0 » et « stations: 0 » masquaient la section
+    if (Number(config.historique) === 0) this._config = { ...this._config, show_chart: false, historique: 24 };
+    if (Number(config.stations) === 0) this._config = { ...this._config, show_stations: false, stations: 8 };
     this._sig = null;
     this._serie = "rafale_max"; // courbe affichée
     this._point = null; // point sélectionné dans le graphique
     this._histo = {}; // entity_id -> [{t: Date, v}]
     this._histoAt = 0;
-    this._liste = true;
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" });
       this.shadowRoot.addEventListener("click", (ev) => this._clic(ev));
       this.shadowRoot.addEventListener(
         "toggle",
         (ev) => {
-          if (ev.target.matches?.("details.tout")) this._liste = ev.target.open;
+          const cle = ev.target.dataset?.pli;
+          if (cle) this._memoriserPli(cle, ev.target.open);
         },
         true
       );
@@ -117,7 +167,8 @@ class RafalesLiveCard extends HTMLElement {
   }
 
   getCardSize() {
-    return 9;
+    const c = this._config || DEFAUTS;
+    return 1 + (c.show_hero ? 3 : 0) + (c.show_tiles ? 2 : 0) + (c.show_chart ? 3 : 0) + (c.show_stations ? 3 : 0);
   }
 
   getGridOptions() {
@@ -169,7 +220,7 @@ class RafalesLiveCard extends HTMLElement {
 
   async _chargerHistorique() {
     const c = this._config;
-    if (!this._hass?.callWS || !(c.historique > 0)) return;
+    if (!this._hass?.callWS || !c.show_chart) return;
     // le vent change vite, mais inutile de relire l'historique à chaque mise à jour : toutes les 5 min au plus
     if (Date.now() - this._histoAt < 5 * 60000) return;
     this._histoAt = Date.now();
@@ -196,6 +247,44 @@ class RafalesLiveCard extends HTMLElement {
       this._histo = {};
     }
     this._render();
+  }
+
+  /* ---------------------------------------------------------------- sections repliables */
+
+  _plis() {
+    if (this._plisCache === undefined) {
+      try {
+        this._plisCache = JSON.parse(localStorage.getItem(PLIS_CLE) || "{}") || {};
+      } catch (e) {
+        this._plisCache = {};
+      }
+    }
+    return this._plisCache;
+  }
+
+  // Ouverte si le navigateur l'a mémorisée ainsi, sinon selon le réglage « …_open »
+  // (un réglage changé dans l'éditeur reprend la main sur ce qui avait été mémorisé)
+  _ouvert(cle) {
+    const cfg = this._config[`${cle}_open`] !== false;
+    const m = this._plis()[cle];
+    return m && typeof m === "object" && m.cfg === cfg ? !!m.open : cfg;
+  }
+
+  _memoriserPli(cle, open) {
+    const plis = this._plis();
+    plis[cle] = { cfg: this._config[`${cle}_open`] !== false, open };
+    try {
+      localStorage.setItem(PLIS_CLE, JSON.stringify(plis));
+    } catch (e) {
+      /* navigation privée : l'état reste en mémoire */
+    }
+  }
+
+  _pli(cle, titre, resume, html) {
+    return `<details class="pli" data-pli="${cle}"${this._ouvert(cle) ? " open" : ""}>
+      <summary><span>${esc(titre)}</span><span class="nb">${resume}</span></summary>
+      ${html}
+    </details>`;
   }
 
   /* ---------------------------------------------------------------- actions */
@@ -234,16 +323,21 @@ class RafalesLiveCard extends HTMLElement {
     const a = alerte.attributes;
     const stations = this._etat("stations");
     const sa = stations?.attributes || {};
+    const tuiles = c.show_tiles ? this._tuiles(a) : [];
     root.innerHTML = `${STYLE}<ha-card class="${theme}" style="--fs:${fs}">
       ${this._entete(sa)}
-      ${this._principal(alerte, a)}
-      <div class="tuiles">${this._tuiles(a)}</div>
-      ${this._graphique(a)}
-      ${c.stations > 0 ? this._liste_html(sa, a) : ""}
-      <footer>
+      ${c.show_hero ? this._principal(alerte, a) : ""}
+      ${tuiles.length ? `<div class="tuiles n${tuiles.length}${c.tiles_horizontal ? " ligne" : ""}">${tuiles.join("")}</div>` : ""}
+      ${c.show_chart ? this._graphique(a) : ""}
+      ${c.show_stations ? this._liste_html(sa, a) : ""}
+      ${
+        c.show_footer
+          ? `<footer>
         <span>Mesures : Météo-France, Infoclimat, OpenWindMap, FFVL</span>
         ${sa.derniere_mise_a_jour ? `<span>Mis à jour ${esc(ilYa(sa.derniere_mise_a_jour))}</span>` : ""}
-      </footer>
+      </footer>`
+          : ""
+      }
     </ha-card>`;
   }
 
@@ -269,7 +363,7 @@ class RafalesLiveCard extends HTMLElement {
         <svg viewBox="0 0 32 32" aria-hidden="true"><path class="w1" d="M3 12h15.5a3.5 3.5 0 1 0-3.4-4.3"/><path class="w2" d="M3 17.5h21a3.5 3.5 0 1 1-3.4 4.3"/><path class="w3" d="M3 23h9"/><circle class="live" cx="26.5" cy="7" r="2.6"/></svg>
         <div><div class="title">${esc(titre)}</div>${sous ? `<div class="sub">${esc(sous)}</div>` : ""}</div>
       </div>
-      <div class="pills">${pastilles}</div>
+      ${this._config.show_sources ? `<div class="pills">${pastilles}</div>` : ""}
     </header>`;
   }
 
@@ -322,9 +416,9 @@ class RafalesLiveCard extends HTMLElement {
     const tuile = (role, label, valeur, unite, note, etat = "ok", extra = "") => {
       const id = this._capteurs()[role];
       const serie = role === "rafale_max" || role === "vent_moyen_max";
-      const on = serie && this._config.historique > 0 && this._serie === role;
+      const on = serie && this._config.show_chart && this._serie === role;
       return `<div class="tuile e-${etat}${on ? " on" : ""} cliquable" ${
-        serie && this._config.historique > 0 ? `data-serie="${role}" title="Voir l'historique"` : id ? `data-entite="${esc(id)}"` : ""
+        serie && this._config.show_chart ? `data-serie="${role}" title="Voir l'historique"` : id ? `data-entite="${esc(id)}"` : ""
       }>
         <div class="tuile-l"><span class="dot"></span>${esc(label)}</div>
         <div class="tuile-v">${valeur}${unite ? `<span>${esc(unite)}</span>` : ""}</div>
@@ -338,6 +432,8 @@ class RafalesLiveCard extends HTMLElement {
         ? ""
         : `<svg class="boussole" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path style="transform:rotate(${deg + 180}deg)" d="M20 6l5 14h-10z"/></svg>`;
     const dAttr = dir?.attributes || {};
+    const c = this._config;
+    const choix = [c.tile_rafale, c.tile_moyen, c.tile_direction, c.tile_stations];
     return [
       tuile(
         "rafale_max",
@@ -372,19 +468,24 @@ class RafalesLiveCard extends HTMLElement {
         nbDep ? `<b class="t-bad">${nbDep} au-dessus d'un seuil</b>` : "Aucune au-dessus des seuils",
         nbDep ? "warn" : "ok"
       ),
-    ].join("");
+    ].filter((_, i) => choix[i] !== false);
   }
 
   _graphique(a) {
     const c = this._config;
-    if (!(c.historique > 0)) return "";
     const id = this._capteurs()[this._serie];
     const nom = this._serie === "rafale_max" ? "Rafale max" : "Vent moyen max";
     const seuil = nombre(this._serie === "rafale_max" ? a.seuil_rafale_kmh : a.seuil_vent_moyen_kmh);
     const pts = (id && this._histo[id]) || [];
     if (pts.length < 2) {
-      return `<div class="chart"><div class="chart-h"><span>${esc(nom)} · ${c.historique} h</span></div>
-        <div class="attente">${this._histoAt ? "Pas encore assez de mesures enregistrées dans l'historique." : "Chargement de l'historique…"}</div></div>`;
+      return this._pli(
+        "chart",
+        "Historique",
+        `${esc(nom)} · ${c.historique} h`,
+        `<div class="chart"><div class="attente">${
+          this._histoAt ? "Pas encore assez de mesures enregistrées dans l'historique." : "Chargement de l'historique…"
+        }</div></div>`
+      );
     }
     const W = 600;
     const H = 140;
@@ -422,7 +523,7 @@ class RafalesLiveCard extends HTMLElement {
     for (let h = Math.ceil(debut / (pas * 3600000)) * pas * 3600000; h <= Date.now(); h += pas * 3600000) {
       heures.push(`<span style="left:${((100 * X(new Date(h))) / W).toFixed(2)}%">${new Date(h).getHours()} h</span>`);
     }
-    return `<div class="chart">
+    return this._pli("chart", "Historique", `${esc(nom)} · pic ${fr(pts[pic].v)} km/h sur ${c.historique} h`, `<div class="chart">
       <div class="chart-h"><span>${esc(nom)} · ${c.historique} h (km/h)</span>
         <span class="sel">${esc(p.t.toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" }))} : <b>${fr(p.v)} km/h</b>${
       sel === pic ? " · pic" : ""
@@ -445,7 +546,7 @@ class RafalesLiveCard extends HTMLElement {
           .join("")}
       </div>
       <div class="heures">${heures.join("")}</div>
-    </div>`;
+    </div>`);
   }
 
   _liste_html(sa, a) {
@@ -462,9 +563,7 @@ class RafalesLiveCard extends HTMLElement {
       if ((r !== null && sR && r >= sR * 0.75) || (m !== null && sM && m >= sM * 0.75)) return "warn";
       return "ok";
     };
-    return `<details class="tout"${this._liste ? " open" : ""}>
-      <summary><span>Stations les plus ventées</span><span class="nb">${tri.length} sur ${proches.length} proches</span></summary>
-      <div class="rows">${tri
+    return this._pli("stations", "Stations les plus ventées", `${tri.length} sur ${proches.length} proches`, `<div class="rows">${tri
         .map(
           (s) => `<div class="row e-${etat(s)}"><span class="dot"></span><span class="row-n">${esc(s.station)}</span><span class="row-v">${
             nombre(s.rafale_kmh) !== null ? `${fr(nombre(s.rafale_kmh))}<small> raf.</small>` : `${fr(nombre(s.vent_moyen_kmh))}<small> moy.</small>`
@@ -472,8 +571,7 @@ class RafalesLiveCard extends HTMLElement {
             nombre(s.rafale_kmh) !== null && nombre(s.vent_moyen_kmh) !== null ? ` · moyen ${fr(nombre(s.vent_moyen_kmh))} km/h` : ""
           }</span></div>`
         )
-        .join("")}</div>
-    </details>`;
+        .join("")}</div>`);
   }
 }
 
@@ -534,7 +632,18 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .split-l .k-bad { position: absolute; left: 80%; transform: translateX(-50%); color: var(--vent-bad); white-space: nowrap; }
 
 .tuiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 12px 0; }
-@container (min-width: 620px) { .tuiles { grid-template-columns: repeat(4, 1fr); } }
+.tuiles.n1 { grid-template-columns: 1fr; }
+@container (min-width: 620px) {
+  .tuiles.n3 { grid-template-columns: repeat(3, 1fr); }
+  .tuiles.n4 { grid-template-columns: repeat(4, 1fr); }
+}
+/* Tuiles sur une seule ligne (tiles_horizontal) : plus compactes, sans les notes */
+.tuiles.ligne { gap: 6px; }
+.tuiles.ligne.n3 { grid-template-columns: repeat(3, 1fr); }
+.tuiles.ligne.n4 { grid-template-columns: repeat(4, 1fr); }
+.tuiles.ligne .tuile { padding: 8px 10px; }
+.tuiles.ligne .tuile-v { font-size: 1.1rem; }
+.tuiles.ligne .tuile-n, .tuiles.ligne .boussole { display: none; }
 .tuile { position: relative; padding: 12px; border-radius: 12px; border: 1px solid var(--med-line); min-width: 0; }
 .tuile.cliquable { cursor: pointer; }
 .tuile.cliquable:hover { border-color: var(--med-muted); }
@@ -550,6 +659,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .boussole path { fill: var(--med-accent, var(--med-blue)); transform-origin: 20px 20px; transition: transform .6s; }
 
 .chart { margin: 14px 12px 0; }
+details.pli .chart { margin: 4px 10px 10px; }
 .chart-h { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .82rem; color: var(--med-muted); margin: 0 4px 6px; }
 .chart-h .sel b { color: var(--med-text); }
 .trace { position: relative; height: 130px; }
@@ -566,13 +676,13 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .heures span { position: absolute; transform: translateX(-50%); font-size: .66rem; color: var(--med-muted); white-space: nowrap; }
 .attente { font-size: .8rem; color: var(--med-muted); border-top: 1px dashed var(--med-line); padding: 10px 4px 0; }
 
-details.tout { margin: 12px 12px 0; border: 1px solid var(--med-line); border-radius: 12px; }
-details.tout summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+details.pli { margin: 12px 12px 0; border: 1px solid var(--med-line); border-radius: 12px; }
+details.pli summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
   padding: 10px 12px; font-size: .85rem; user-select: none; }
-details.tout summary::-webkit-details-marker { display: none; }
-details.tout summary::after { content: "›"; font-size: 1.2rem; color: var(--med-muted); transform: rotate(90deg); transition: transform .2s; margin-left: 8px; }
-details.tout[open] summary::after { transform: rotate(-90deg); }
-details.tout summary .nb { margin-left: auto; color: var(--med-muted); font-size: .78rem; }
+details.pli summary::-webkit-details-marker { display: none; }
+details.pli summary::after { content: "›"; font-size: 1.2rem; color: var(--med-muted); transform: rotate(90deg); transition: transform .2s; margin-left: 8px; }
+details.pli[open] summary::after { transform: rotate(-90deg); }
+details.pli summary .nb { margin-left: auto; color: var(--med-muted); font-size: .78rem; }
 .rows { border-top: 1px solid var(--med-line); padding: 4px 12px 8px; }
 .row { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; align-items: center; padding: 7px 0; font-size: .8rem;
   border-bottom: 1px solid var(--med-line); }
