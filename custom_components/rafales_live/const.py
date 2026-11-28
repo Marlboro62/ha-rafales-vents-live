@@ -19,6 +19,7 @@ CONF_METEOFRANCE_KEY = "meteofrance_api_key"
 CONF_INFOCLIMAT_TOKEN = "infoclimat_token"
 CONF_INFOCLIMAT_STATIONS = "infoclimat_stations"
 CONF_USE_FFVL = "use_ffvl"
+CONF_EXCLUDED = "excluded_stations"
 
 DEFAULT_RADIUS_M = 30_000
 DEFAULT_GUST_THRESHOLD = 80

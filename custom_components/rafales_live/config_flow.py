@@ -15,6 +15,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
     CONF_AVG_THRESHOLD,
+    CONF_EXCLUDED,
     CONF_GUST_THRESHOLD,
     CONF_INFOCLIMAT_STATIONS,
     CONF_INFOCLIMAT_TOKEN,
@@ -36,6 +37,7 @@ from .const import (
     URL_MF_STATIONS,
 )
 from .coordinator import parse_station_list
+from .logic import SOURCE_LABELS
 
 SPEED = selector.NumberSelector(
     selector.NumberSelectorConfig(
@@ -45,7 +47,12 @@ SPEED = selector.NumberSelector(
 SECRET = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
 
 
-def _schema(hass: HomeAssistant, current: dict[str, Any], with_name: bool) -> vol.Schema:
+def _schema(
+    hass: HomeAssistant,
+    current: dict[str, Any],
+    with_name: bool,
+    station_choices: list[selector.SelectOptionDict] | None = None,
+) -> vol.Schema:
     location = current.get(CONF_LOCATION) or {
         "latitude": hass.config.latitude,
         "longitude": hass.config.longitude,
@@ -102,9 +109,27 @@ def _schema(hass: HomeAssistant, current: dict[str, Any], with_name: bool) -> vo
             vol.Required(
                 CONF_USE_FFVL, default=current.get(CONF_USE_FFVL, True)
             ): selector.BooleanSelector(),
+            vol.Optional(
+                CONF_EXCLUDED, default=list(current.get(CONF_EXCLUDED) or [])
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=_with_current(station_choices or [], current.get(CONF_EXCLUDED) or []),
+                    multiple=True,
+                    custom_value=True,
+                    sort=False,
+                )
+            ),
         }
     )
     return vol.Schema(fields)
+
+
+def _with_current(
+    choices: list[selector.SelectOptionDict], excluded: list[str]
+) -> list[selector.SelectOptionDict]:
+    """Garde visibles les stations déjà ignorées, qui ne sont plus dans la liste des proches."""
+    known = {c["value"] for c in choices}
+    return [selector.SelectOptionDict(value=e, label=e) for e in excluded if e not in known] + choices
 
 
 def _clean(user_input: dict[str, Any]) -> dict[str, Any]:
@@ -115,6 +140,7 @@ def _clean(user_input: dict[str, Any]) -> dict[str, Any]:
         data[key] = (data.get(key) or "").strip()
     for key in (CONF_MIN_SOURCES, CONF_MAX_AGE, CONF_SCAN_INTERVAL):
         data[key] = int(data[key])
+    data[CONF_EXCLUDED] = [e.strip() for e in data.get(CONF_EXCLUDED) or [] if e and e.strip()]
     return data
 
 
@@ -173,6 +199,25 @@ class RafalesConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class RafalesOptionsFlow(OptionsFlow):
+    def _choices(self) -> list[selector.SelectOptionDict]:
+        """Stations actuellement dans la zone, de la plus ventée à la moins ventée."""
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        data = getattr(coordinator, "data", None)
+        if data is None:
+            return []
+        nearby = sorted(
+            data.summary.nearby,
+            key=lambda n: -max(n.obs.wind_gust or 0, n.obs.wind_avg or 0),
+        )
+        return [
+            selector.SelectOptionDict(
+                value=n.obs.uid,
+                label=f"{n.obs.name} ({SOURCE_LABELS[n.obs.source]}, {n.distance_km:.0f} km, "
+                f"vent {n.obs.wind_avg if n.obs.wind_avg is not None else '?'} km/h)",
+            )
+            for n in nearby
+        ]
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -183,6 +228,6 @@ class RafalesOptionsFlow(OptionsFlow):
         current = user_input or {**self.config_entry.data, **self.config_entry.options}
         return self.async_show_form(
             step_id="init",
-            data_schema=_schema(self.hass, current, with_name=False),
+            data_schema=_schema(self.hass, current, with_name=False, station_choices=self._choices()),
             errors=errors,
         )

@@ -183,6 +183,20 @@ class AggregateTests(unittest.TestCase):
         s = run([o("a", 50.30, 5, 40, None)])
         self.assertIsNone(s.direction_from)
 
+    def test_excluded_stations(self):
+        eiffel = logic.Observation("meteofrance", "75107005", "Tour Eiffel", 50.3, 2.8, 60, None, 200, NOW)
+        other = obs("meteofrance", "b", 50.31, 2.8, 20, None)
+        args = dict(latitude=HOME[0], longitude=HOME[1], radius_km=30, gust_threshold=80, avg_threshold=50,
+                    min_sources=1, max_age=timedelta(minutes=90), now=NOW)
+        self.assertEqual(logic.aggregate([eiffel, other], **args).level, "alerte")
+        for excluded in (["  TOUR eiffel "], ["meteofrance_75107005"], ["", "eiffel"]):
+            s = logic.aggregate([eiffel, other], excluded=excluded, **args)
+            self.assertEqual([n.obs.station_id for n in s.nearby], ["b"], excluded)
+            self.assertEqual(s.level, "calme")
+        # Un identifiant d'une autre source ne doit pas exclure par erreur.
+        s = logic.aggregate([eiffel, other], excluded=["infoclimat_75107005"], **args)
+        self.assertEqual(len(s.nearby), 2)
+
     def test_max_gust_for_source(self):
         s = run([
             obs("openwindmap", "a", 50.3, 2.8, 20, 30),

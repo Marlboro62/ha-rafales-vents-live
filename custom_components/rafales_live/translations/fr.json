@@ -16,12 +16,14 @@
           "meteofrance_api_key": "Clé API Météo-France (Package Observations v1)",
           "infoclimat_token": "Jeton Infoclimat open data",
           "infoclimat_stations": "Stations Infoclimat (identifiants séparés par des virgules)",
-          "use_ffvl": "Utiliser les balises FFVL (sans clé)"
+          "use_ffvl": "Utiliser les balises FFVL (sans clé)",
+          "excluded_stations": "Stations à ignorer"
         },
         "data_description": {
           "location": "Seules les stations dans ce cercle sont prises en compte.",
           "min_sources": "L'alerte se déclenche quand des stations d'au moins ce nombre de sources différentes dépassent un seuil. Ramené automatiquement au nombre de sources qui répondent.",
-          "infoclimat_stations": "Exemple : 000DD,07015. L'identifiant figure dans l'adresse de la page de la station sur infoclimat.fr."
+          "infoclimat_stations": "Exemple : 000DD,07015. L'identifiant figure dans l'adresse de la page de la station sur infoclimat.fr.",
+          "excluded_stations": "Choisissez dans la liste (stations actuellement dans la zone, les plus ventées en premier) ou tapez un morceau de nom, par exemple « tour eiffel ». Utile pour les stations en altitude ou mal exposées."
         }
       }
     },
@@ -46,7 +48,11 @@
           "meteofrance_api_key": "Clé API Météo-France (Package Observations v1)",
           "infoclimat_token": "Jeton Infoclimat open data",
           "infoclimat_stations": "Stations Infoclimat (identifiants séparés par des virgules)",
-          "use_ffvl": "Utiliser les balises FFVL (sans clé)"
+          "use_ffvl": "Utiliser les balises FFVL (sans clé)",
+          "excluded_stations": "Stations à ignorer"
+        },
+        "data_description": {
+          "excluded_stations": "Choisissez dans la liste (stations actuellement dans la zone, les plus ventées en premier) ou tapez un morceau de nom, par exemple « tour eiffel ». Utile pour les stations en altitude ou mal exposées."
         }
       }
     },
@@ -58,21 +64,43 @@
   },
   "entity": {
     "binary_sensor": {
-      "alerte": { "name": "Alerte vent" }
+      "alerte": {
+        "name": "Alerte vent"
+      }
     },
     "sensor": {
-      "rafale_max": { "name": "Rafale max" },
-      "vent_moyen_max": { "name": "Vent moyen max" },
-      "direction": { "name": "Direction du vent" },
+      "rafale_max": {
+        "name": "Rafale max"
+      },
+      "vent_moyen_max": {
+        "name": "Vent moyen max"
+      },
+      "direction": {
+        "name": "Direction du vent"
+      },
       "niveau": {
         "name": "Niveau d'alerte",
-        "state": { "calme": "Calme", "vigilance": "Vigilance", "alerte": "Alerte" }
+        "state": {
+          "calme": "Calme",
+          "vigilance": "Vigilance",
+          "alerte": "Alerte"
+        }
       },
-      "stations": { "name": "Stations dans la zone" },
-      "rafale_openwindmap": { "name": "Rafale max OpenWindMap" },
-      "rafale_meteofrance": { "name": "Rafale max Météo-France" },
-      "rafale_infoclimat": { "name": "Rafale max Infoclimat" },
-      "rafale_ffvl": { "name": "Rafale max FFVL" }
+      "stations": {
+        "name": "Stations dans la zone"
+      },
+      "rafale_openwindmap": {
+        "name": "Rafale max OpenWindMap"
+      },
+      "rafale_meteofrance": {
+        "name": "Rafale max Météo-France"
+      },
+      "rafale_infoclimat": {
+        "name": "Rafale max Infoclimat"
+      },
+      "rafale_ffvl": {
+        "name": "Rafale max FFVL"
+      }
     }
   }
 }

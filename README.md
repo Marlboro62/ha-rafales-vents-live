@@ -29,6 +29,7 @@ Météo-France publie surtout des *prévisions* de vent. Rafales Live lit les **
 ### Comment l'alerte est décidée
 
 1. On garde les stations **dans le cercle** choisi et dont la mesure a **moins de 90 min** (réglable).
+   Les stations de la liste **« Stations à ignorer »** sont écartées. Exemple : la tour Eiffel, qui mesure le vent à plus de 300 m de hauteur et dépasse souvent les seuils pour rien.
 2. Une station est « en dépassement » si sa rafale ≥ seuil de rafale **ou** si son vent moyen ≥ seuil de vent moyen.
 3. **Vigilance** : au moins une station est en dépassement.
 4. **Alerte** : des stations d'au moins *N* **sources différentes** sont en dépassement (*N* = 2 par défaut). Si moins de *N* sources répondent, *N* est ramené à ce nombre. Avec OpenWindMap seul, une seule source suffit donc.

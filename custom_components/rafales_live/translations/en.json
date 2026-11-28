@@ -16,12 +16,14 @@
           "meteofrance_api_key": "Météo-France API key (Package Observations v1)",
           "infoclimat_token": "Infoclimat open data token",
           "infoclimat_stations": "Infoclimat stations (comma-separated IDs)",
-          "use_ffvl": "Use FFVL beacons (no key)"
+          "use_ffvl": "Use FFVL beacons (no key)",
+          "excluded_stations": "Stations to ignore"
         },
         "data_description": {
           "location": "Only stations inside this circle are used.",
           "min_sources": "The alert fires when stations from at least this many different sources exceed a threshold. Automatically lowered to the number of sources that respond.",
-          "infoclimat_stations": "Example: 000DD,07015. The ID is in the station page URL on infoclimat.fr."
+          "infoclimat_stations": "Example: 000DD,07015. The ID is in the station page URL on infoclimat.fr.",
+          "excluded_stations": "Pick from the list (stations currently in the area, windiest first) or type part of a name, e.g. \"tour eiffel\". Useful for high-altitude or badly exposed stations."
         }
       }
     },
@@ -46,7 +48,11 @@
           "meteofrance_api_key": "Météo-France API key (Package Observations v1)",
           "infoclimat_token": "Infoclimat open data token",
           "infoclimat_stations": "Infoclimat stations (comma-separated IDs)",
-          "use_ffvl": "Use FFVL beacons (no key)"
+          "use_ffvl": "Use FFVL beacons (no key)",
+          "excluded_stations": "Stations to ignore"
+        },
+        "data_description": {
+          "excluded_stations": "Pick from the list (stations currently in the area, windiest first) or type part of a name, e.g. \"tour eiffel\". Useful for high-altitude or badly exposed stations."
         }
       }
     },
@@ -58,21 +64,43 @@
   },
   "entity": {
     "binary_sensor": {
-      "alerte": { "name": "Wind alert" }
+      "alerte": {
+        "name": "Wind alert"
+      }
     },
     "sensor": {
-      "rafale_max": { "name": "Max gust" },
-      "vent_moyen_max": { "name": "Max mean wind" },
-      "direction": { "name": "Wind direction" },
+      "rafale_max": {
+        "name": "Max gust"
+      },
+      "vent_moyen_max": {
+        "name": "Max mean wind"
+      },
+      "direction": {
+        "name": "Wind direction"
+      },
       "niveau": {
         "name": "Alert level",
-        "state": { "calme": "Calm", "vigilance": "Watch", "alerte": "Alert" }
+        "state": {
+          "calme": "Calm",
+          "vigilance": "Watch",
+          "alerte": "Alert"
+        }
       },
-      "stations": { "name": "Stations in area" },
-      "rafale_openwindmap": { "name": "Max gust OpenWindMap" },
-      "rafale_meteofrance": { "name": "Max gust Météo-France" },
-      "rafale_infoclimat": { "name": "Max gust Infoclimat" },
-      "rafale_ffvl": { "name": "Max gust FFVL" }
+      "stations": {
+        "name": "Stations in area"
+      },
+      "rafale_openwindmap": {
+        "name": "Max gust OpenWindMap"
+      },
+      "rafale_meteofrance": {
+        "name": "Max gust Météo-France"
+      },
+      "rafale_infoclimat": {
+        "name": "Max gust Infoclimat"
+      },
+      "rafale_ffvl": {
+        "name": "Max gust FFVL"
+      }
     }
   }
 }

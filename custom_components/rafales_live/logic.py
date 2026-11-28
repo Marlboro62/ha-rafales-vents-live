@@ -361,6 +361,16 @@ def parse_ffvl(beacons: Any, readings: Any) -> list[Observation]:
 # --------------------------------------------------------------------------- agrégation
 
 
+def is_excluded(obs: Observation, excluded: Iterable[str]) -> bool:
+    """Vrai si la station est dans la liste à ignorer.
+
+    Chaque entrée est soit l'identifiant complet (« meteofrance_75107005 »), soit un
+    morceau du nom (« tour eiffel »), sans tenir compte des majuscules.
+    """
+    uid, name = obs.uid.casefold(), obs.name.casefold()
+    return any(e == uid or e in name for e in excluded)
+
+
 def aggregate(
     observations: Iterable[Observation],
     *,
@@ -372,6 +382,7 @@ def aggregate(
     min_sources: int,
     max_age: timedelta,
     now: datetime | None = None,
+    excluded: Iterable[str] = (),
 ) -> Summary:
     """Garde les stations proches et récentes, puis décide du niveau d'alerte.
 
@@ -381,8 +392,11 @@ def aggregate(
     """
     now = now or datetime.now(timezone.utc)
     summary = Summary()
+    excluded = [e for e in (x.strip().casefold() for x in excluded) if e]
 
     for obs in observations:
+        if excluded and is_excluded(obs, excluded):
+            continue
         if obs.time is not None and now - obs.time > max_age:
             continue
         dist = haversine_km(latitude, longitude, obs.latitude, obs.longitude)

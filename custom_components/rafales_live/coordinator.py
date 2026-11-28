@@ -16,6 +16,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import (
     CONF_AVG_THRESHOLD,
+    CONF_EXCLUDED,
     CONF_GUST_THRESHOLD,
     CONF_INFOCLIMAT_STATIONS,
     CONF_INFOCLIMAT_TOKEN,
@@ -285,6 +286,7 @@ class RafalesCoordinator(DataUpdateCoordinator[RafalesData]):
             avg_threshold=self.avg_threshold,
             min_sources=int(self.settings.get(CONF_MIN_SOURCES, DEFAULT_MIN_SOURCES)),
             max_age=timedelta(minutes=int(self.settings.get(CONF_MAX_AGE, DEFAULT_MAX_AGE))),
+            excluded=self.settings.get(CONF_EXCLUDED) or [],
         )
         for near in summary.nearby:
             statuses[near.obs.source].stations += 1
