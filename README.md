@@ -1,4 +1,4 @@
-# Rafales Live
+# Rafales Vents Live
 
 <img src="custom_components/rafales_live/brand/icon@2x.png" alt="Icône Rafales Live" width="128">
 
