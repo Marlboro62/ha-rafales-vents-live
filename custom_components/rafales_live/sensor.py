@@ -79,7 +79,7 @@ class AvgMaxSensor(_WindSensor):
 
 
 class DirectionSensor(RafalesEntity, SensorEntity):
-    """Direction du vent à la station qui mesure la plus forte rafale."""
+    """Direction du vent : plus forte rafale, sinon plus fort vent moyen, sinon station la plus proche."""
 
     _attr_icon = "mdi:compass-outline"
     _attr_native_unit_of_measurement = DEGREE
@@ -93,8 +93,12 @@ class DirectionSensor(RafalesEntity, SensorEntity):
 
     @property
     def native_value(self) -> float | None:
-        near = self.coordinator.data.summary.max_gust
+        near = self.coordinator.data.summary.direction_from
         return near.obs.direction if near else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return station_attrs(self.coordinator.data.summary.direction_from)
 
 
 class LevelSensor(RafalesEntity, SensorEntity):

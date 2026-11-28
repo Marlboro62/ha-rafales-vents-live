@@ -171,6 +171,18 @@ class AggregateTests(unittest.TestCase):
         self.assertEqual([n.obs.station_id for n in s.nearby], ["ok"])
         self.assertEqual(s.level, "calme")
 
+    def test_direction_fallback(self):
+        def o(sid, lat, avg, gust, direction):
+            return logic.Observation("infoclimat", sid, sid, lat, 2.78, avg, gust, direction, NOW)
+        # La plus forte rafale (a) n'a pas de direction : on prend le plus fort vent moyen (b).
+        s = run([o("a", 50.30, 5, 40, None), o("b", 50.31, 20, 30, 250), o("c", 50.29, 1, 2, 90)])
+        self.assertEqual(s.direction_from.obs.station_id, "b")
+        # Aucune des deux n'en a : la station la plus proche qui la mesure (c).
+        s = run([o("a", 50.30, 5, 40, None), o("b", 50.31, 20, 30, None), o("c", 50.29, 1, 2, 90)])
+        self.assertEqual(s.direction_from.obs.station_id, "c")
+        s = run([o("a", 50.30, 5, 40, None)])
+        self.assertIsNone(s.direction_from)
+
     def test_max_gust_for_source(self):
         s = run([
             obs("openwindmap", "a", 50.3, 2.8, 20, 30),

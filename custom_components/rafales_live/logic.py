@@ -74,6 +74,18 @@ class Summary:
     alert: bool = False
     level: str = LEVEL_CALM
 
+    @property
+    def direction_from(self) -> NearbyObservation | None:
+        """Station dont on donne la direction du vent.
+
+        Celle de la plus forte rafale si elle mesure la direction, sinon celle du plus
+        fort vent moyen, sinon la station la plus proche qui la mesure.
+        """
+        for near in (self.max_gust, self.max_avg):
+            if near is not None and near.obs.direction is not None:
+                return near
+        return next((n for n in self.nearby if n.obs.direction is not None), None)
+
     def max_gust_for(self, source: str) -> NearbyObservation | None:
         candidates = [n for n in self.nearby if n.obs.source == source and n.obs.wind_gust is not None]
         return max(candidates, key=lambda n: n.obs.wind_gust, default=None)
