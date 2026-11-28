@@ -1,5 +1,7 @@
 # Rafales Live
 
+<img src="custom_components/rafales_live/brand/icon@2x.png" alt="Icône Rafales Live" width="128">
+
 Intégration Home Assistant qui affiche le **vent et les rafales mesurés en temps réel** autour de chez vous, en France. Elle déclenche une **alerte** quand le vent dépasse vos seuils.
 
 Météo-France publie surtout des *prévisions* de vent. Rafales Live lit les **mesures réelles** des stations et croise plusieurs réseaux. Une station en panne ne suffit donc pas à déclencher une fausse alerte.
