@@ -12,7 +12,7 @@
  *   stations: 8          # stations les plus ventées dans la liste (0 : pas de liste)
  *   font_size: 100       # taille du texte, de 70 à 150 %
  */
-const CARD_VERSION = "0.4.3";
+const CARD_VERSION = "1.0.0";
 
 const DEFAUTS = { title: "", theme: "v2", historique: 24, stations: 8, font_size: 100 };
 
