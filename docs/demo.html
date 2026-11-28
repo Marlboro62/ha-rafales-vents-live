@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rafales Live · démo de la carte</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 24px 16px; background: #111820; font-family: Roboto, system-ui, sans-serif; color: #e7edf5; }
+    main { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
+    h1 { font-size: 1.1rem; font-weight: 500; margin: 0; }
+    p { margin: 0; color: #8fa0b8; font-size: .9rem; }
+    .choix { display: flex; gap: 8px; flex-wrap: wrap; }
+    button { font: inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid #2f3d55; background: #212d40; color: inherit; cursor: pointer; }
+    button.on { border-color: #1d93e3; }
+    body.clair button { background: #fff; border-color: #dbe2ec; }
+    body.clair button.on { border-color: #1673b8; }
+    body.clair p { color: #5b6b82; }
+    /* ha-card et ha-icon n'existent pas hors de Home Assistant : versions minimales */
+    ha-icon { display: inline-block; width: var(--mdc-icon-size, 24px); height: var(--mdc-icon-size, 24px); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Rafales Live · démo de la carte</h1>
+  <p>La vraie carte avec des données simulées, sans Home Assistant.</p>
+  <div class="choix">
+    <button data-niveau="calme" class="on">Calme</button>
+    <button data-niveau="vigilance">Vigilance</button>
+    <button data-niveau="alerte">Alerte</button>
+    <button data-theme="v2" class="on">Bleu nuit</button>
+    <button data-theme="light">Clair</button>
+  </div>
+  <rafales-live-card id="carte"></rafales-live-card>
+</main>
+<script>
+  customElements.define("ha-card", class extends HTMLElement {});
+  customElements.define("ha-icon", class extends HTMLElement {});
+</script>
+<script src="../custom_components/rafales_live/www/rafales-live-card.js"></script>
+<script>
+  const SCENARIOS = {
+    calme: { niveau: "calme", alerte: "off", rafale: 34, moyen: 28, dep: [], src: [] },
+    vigilance: { niveau: "vigilance", alerte: "off", rafale: 86, moyen: 41, dep: ["Infoclimat"], src: ["Infoclimat"] },
+    alerte: { niveau: "alerte", alerte: "on", rafale: 104, moyen: 58, dep: ["Infoclimat", "Météo-France"], src: ["Infoclimat", "Météo-France"] },
+  };
+  const maintenant = Date.now();
+  const stations = (k) => [
+    { station: "Brest-Guipavas", source: "Météo-France", distance_km: 10, vent_moyen_kmh: k * 23, rafale_kmh: null },
+    { station: "Landerneau", source: "Infoclimat", distance_km: 16.4, vent_moyen_kmh: k * 2, rafale_kmh: k * 8 },
+    { station: "Plouguerneau", source: "Infoclimat", distance_km: 20, vent_moyen_kmh: k * 5, rafale_kmh: k * 13 },
+    { station: "Lanvéoc", source: "Météo-France", distance_km: 24, vent_moyen_kmh: k * 21, rafale_kmh: null },
+    { station: "Le Conquet", source: "Infoclimat", distance_km: 37.4, vent_moyen_kmh: 0, rafale_kmh: k * 18 },
+    { station: "Pointe du Raz", source: "Météo-France", distance_km: 38.5, vent_moyen_kmh: k * 13, rafale_kmh: null },
+    { station: "Crozon - Morgat", source: "OpenWindMap", distance_km: 48.9, vent_moyen_kmh: k * 3, rafale_kmh: k * 9 },
+    { station: "Ménez-Hom", source: "FFVL", distance_km: 66.1, vent_moyen_kmh: k * 20, rafale_kmh: k * 30 },
+    { station: "Ouessant", source: "OpenWindMap", distance_km: 78, vent_moyen_kmh: k * 28, rafale_kmh: k * 34 },
+  ];
+
+  function hassPour(nom, darkMode) {
+    const s = SCENARIOS[nom];
+    const k = s.rafale / 34;
+    const liste = stations(k);
+    const ids = {
+      alerte: "binary_sensor.rafales_live_alerte_vent",
+      niveau: "sensor.rafales_live_niveau_d_alerte",
+      rafale_max: "sensor.rafales_live_rafale_max",
+      vent_moyen_max: "sensor.rafales_live_vent_moyen_max",
+      direction: "sensor.rafales_live_direction_du_vent",
+      stations: "sensor.rafales_live_stations_dans_la_zone",
+    };
+    const entities = {};
+    for (const [role, id] of Object.entries(ids)) entities[id] = { entity_id: id, device_id: "dev", translation_key: role, platform: "rafales_live" };
+    const lu = new Date(maintenant - 3 * 60000).toISOString();
+    const states = {
+      [ids.alerte]: { state: s.alerte, last_updated: nom, attributes: {
+        niveau: s.niveau, seuil_rafale_kmh: 80, seuil_vent_moyen_kmh: 50, sources_requises: 2,
+        sources_en_depassement: s.dep, nombre_stations_en_depassement: s.dep.length ? s.dep.length + 1 : 0 } },
+      [ids.niveau]: { state: s.niveau, last_updated: nom, attributes: {} },
+      [ids.rafale_max]: { state: String(s.rafale), last_updated: nom, attributes: { station: "Ouessant", source: "OpenWindMap", distance_km: 78 } },
+      [ids.vent_moyen_max]: { state: String(s.moyen), last_updated: nom, attributes: { station: "Ouessant" } },
+      [ids.direction]: { state: "202.5", last_updated: nom, attributes: { station: "Ouessant" } },
+      [ids.stations]: { state: "31", last_updated: nom, attributes: {
+        rayon_km: 60, derniere_mise_a_jour: lu,
+        "OpenWindMap": "ok - 7 station(s) dans le rayon", "Météo-France": "ok - 17 station(s) dans le rayon",
+        "Infoclimat": "ok - 4 station(s) dans le rayon", "FFVL": "ok - 3 station(s) dans le rayon",
+        stations_proches: liste } },
+    };
+    // historique simulé : 24 h, une mesure toutes les 10 min, montée en fin de période
+    const serie = (fin, base) => Array.from({ length: 145 }, (_, i) => {
+      const t = maintenant - (144 - i) * 600000;
+      const montee = Math.max(0, (i - 100) / 44);
+      const v = base + 6 * Math.sin(i / 9) + (fin - base) * montee * montee + 3 * Math.sin(i * 1.7);
+      return { s: String(Math.max(0, Math.round(v))), lu: t / 1000 };
+    });
+    return {
+      entities, states, themes: { darkMode },
+      callWS: async () => ({ [ids.rafale_max]: serie(s.rafale, 22), [ids.vent_moyen_max]: serie(s.moyen, 15) }),
+    };
+  }
+
+  const carte = document.getElementById("carte");
+  let scenario = "calme";
+  let theme = "v2";
+  const appliquer = () => {
+    carte.setConfig({ entity: "binary_sensor.rafales_live_alerte_vent", theme: theme === "light" ? "auto" : "v2" });
+    carte._histoAt = 0;
+    carte.hass = hassPour(scenario, theme !== "light");
+    document.body.classList.toggle("clair", theme === "light");
+    document.body.style.background = theme === "light" ? "#e9eef4" : "#111820";
+    document.body.style.color = theme === "light" ? "#1a2434" : "#e7edf5";
+  };
+  document.querySelectorAll("button").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (b.dataset.niveau) scenario = b.dataset.niveau;
+      if (b.dataset.theme) theme = b.dataset.theme;
+      document.querySelectorAll("button").forEach((x) =>
+        x.classList.toggle("on", x.dataset.niveau ? x.dataset.niveau === scenario : x.dataset.theme === theme));
+      appliquer();
+    })
+  );
+  appliquer();
+</script>
+</body>
+</html>

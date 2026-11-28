@@ -55,7 +55,34 @@ Copiez `custom_components/rafales_live` dans le dossier `config/custom_component
 - **FFVL** : rien à faire. Les balises sont publiées en open data sur [data.gouv.fr](https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre), sans clé (Licence Ouverte Etalab). Elles sont surtout en montagne et sur le littoral : vérifiez qu'il y en a près de chez vous sur [balisemeteo.com](https://www.balisemeteo.com).
 - **OpenWindMap** : rien à faire. Les données sont sous licence ouverte, avec attribution aux contributeurs d'OpenWindMap.
 
-## Carte de tableau de bord
+## Carte Lovelace « Rafales Live »
+
+L'intégration fournit sa propre carte, chargée automatiquement : rien à installer en plus. Dans un tableau de bord, choisissez **Ajouter une carte → « Rafales Live »**, ou en YAML :
+
+```yaml
+type: custom:rafales-live-card
+entity: binary_sensor.rafales_live_alerte_vent
+```
+
+Elle reprend le style bleu nuit des cartes MyElectricalData. On y trouve :
+- l'état de chaque source avec son nombre de stations ;
+- le niveau d'alerte et la rafale max avec une barre jusqu'au seuil ;
+- quatre tuiles : rafale max, vent moyen max, direction avec boussole, stations ;
+- l'historique sur 24 h, où l'on clique sur la tuile Rafale ou Vent moyen, puis sur un point ;
+- la liste des stations les plus ventées.
+
+🎮 **[Essayer la démo en ligne](https://marlboro62.github.io/ha-rafales-live/docs/demo.html)** : la vraie carte avec des données simulées (calme, vigilance, alerte ; bleu nuit ou clair).
+
+| Option | Défaut | Description |
+|---|---|---|
+| `entity` | — | Le capteur **Alerte vent** de l'intégration |
+| `title` | `Vent en direct` | Titre de la carte |
+| `theme` | `v2` | `v2` : bleu nuit ; `auto` : bleu nuit ou clair selon le mode de Home Assistant ; `ha` : couleurs du thème Home Assistant |
+| `historique` | `24` | Heures dans le graphique ; `0` le masque |
+| `stations` | `8` | Stations les plus ventées dans la liste ; `0` la masque |
+| `font_size` | `100` | Taille du texte, de 70 à 150 % |
+
+## Carte de tableau de bord (cartes intégrées à Home Assistant)
 
 Le fichier [`examples/carte_tableau_de_bord.yaml`](examples/carte_tableau_de_bord.yaml) contient une carte prête à coller : tuile d'alerte, chiffres clés, carte des stations (`geo_location_sources: rafales_live`) et historique sur 24 h.
 
