@@ -29,6 +29,15 @@
 
 # Rafales Vents Live
 
+[![Release](https://img.shields.io/github/v/release/Marlboro62/ha-rafales-vents-live)](https://github.com/Marlboro62/ha-rafales-vents-live/releases)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
+[![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
+[![Licence](https://img.shields.io/github/license/Marlboro62/ha-rafales-vents-live)](LICENSE)
+[![Home Assistant 2024.11+](https://img.shields.io/badge/Home%20Assistant-2024.11%2B-41BDF5.svg)](https://www.home-assistant.io/)
+
+[![CI](https://img.shields.io/github/actions/workflow/status/Marlboro62/ha-rafales-vents-live/validate.yml?branch=main&label=CI)](https://github.com/Marlboro62/ha-rafales-vents-live/actions/workflows/validate.yml)
+[![Activité des commits](https://img.shields.io/github/commit-activity/y/Marlboro62/ha-rafales-vents-live)](https://github.com/Marlboro62/ha-rafales-vents-live/commits/main)
+
 <img src="custom_components/rafales_live/brand/icon@2x.png" alt="Icône Rafales Vents Live" width="128">
 
 [![Release](https://img.shields.io/github/v/release/Marlboro62/ha-rafales-vents-live)](https://github.com/Marlboro62/ha-rafales-vents-live/releases)
