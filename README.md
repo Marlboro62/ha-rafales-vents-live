@@ -40,9 +40,6 @@
 
 <img src="custom_components/rafales_live/brand/icon@2x.png" alt="Icône Rafales Vents Live" width="128">
 
-[![Release](https://img.shields.io/github/v/release/Marlboro62/ha-rafales-vents-live)](https://github.com/Marlboro62/ha-rafales-vents-live/releases)
-[![Validation](https://github.com/Marlboro62/ha-rafales-vents-live/actions/workflows/validate.yml/badge.svg)](https://github.com/Marlboro62/ha-rafales-vents-live/actions/workflows/validate.yml)
-
 Intégration Home Assistant qui affiche le **vent et les rafales mesurés en temps réel** autour de chez vous, en France. Elle déclenche une **alerte** quand le vent dépasse vos seuils.
 
 Météo-France publie surtout des *prévisions* de vent. Rafales Vents Live lit les **mesures réelles** des stations et croise plusieurs réseaux. Une station en panne ne suffit donc pas à déclencher une fausse alerte.
