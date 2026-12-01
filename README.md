@@ -162,3 +162,7 @@ Les tests de la logique (lecture des sources, calcul de l'alerte) n'ont besoin q
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## Licence
+
+[MIT](LICENSE) © 2026 Marlboro62
