@@ -165,4 +165,4 @@ python -m unittest discover -s tests -v
 
 ## Licence
 
-[MIT](LICENSE) © 2026 Marlboro62
+[AGPL-3.0](LICENSE) © 2026 Marlboro62
