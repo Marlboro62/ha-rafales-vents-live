@@ -6,7 +6,7 @@ import logging
 from datetime import timedelta
 
 DOMAIN = "rafales_live"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 # Carte Lovelace fournie avec l'intégration, chargée automatiquement
 CARD_URL = f"/{DOMAIN}/rafales-live-card.js"
 LOGGER = logging.getLogger(__package__)
@@ -31,7 +31,7 @@ DEFAULT_MIN_SOURCES = 2
 DEFAULT_MAX_AGE = 90  # minutes
 DEFAULT_SCAN_INTERVAL = 5  # minutes
 
-URL_OPENWINDMAP = "https://api.pioupiou.fr/v1/live-with-meta/all"
+URL_OPENWINDMAP = "https://api.openwindmap.org/v1/live-with-meta/all"
 # API « Package Observations » v1 du portail Météo-France (DPPaquetObs) :
 # un seul abonnement donne la liste des stations et le paquet national 6 min.
 URL_MF_BASE = "https://public-api.meteofrance.fr/public/DPPaquetObs/v1"

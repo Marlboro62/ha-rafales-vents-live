@@ -145,7 +145,7 @@ def _round(value: float | None) -> float | None:
 
 
 def parse_openwindmap(payload: dict[str, Any]) -> list[Observation]:
-    """api.pioupiou.fr/v1/live-with-meta/all : vitesses déjà en km/h."""
+    """api.openwindmap.org/v1/live-with-meta/all : vitesses déjà en km/h."""
     result: list[Observation] = []
     for item in payload.get("data") or []:
         status = item.get("status") or {}
