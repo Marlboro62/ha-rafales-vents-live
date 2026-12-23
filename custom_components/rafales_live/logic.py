@@ -371,6 +371,14 @@ def is_excluded(obs: Observation, excluded: Iterable[str]) -> bool:
     return any(e == uid or e in name for e in excluded)
 
 
+def recent_observations(
+    observations: Iterable[Observation], max_age: timedelta, now: datetime | None = None
+) -> list[Observation]:
+    """Mesures datées et encore assez récentes, réutilisables pendant une coupure de la source."""
+    now = now or datetime.now(timezone.utc)
+    return [o for o in observations if o.time is not None and now - o.time <= max_age]
+
+
 def aggregate(
     observations: Iterable[Observation],
     *,

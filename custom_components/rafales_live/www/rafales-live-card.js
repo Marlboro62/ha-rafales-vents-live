@@ -19,7 +19,7 @@
  *   stations: 8             # nombre de stations dans la liste
  *   show_footer: true       # pied de carte (sources, heure de mise à jour)
  */
-const CARD_VERSION = "1.1.1";
+const CARD_VERSION = "1.1.2";
 
 const DEFAUTS = {
   title: "",
