@@ -58,6 +58,7 @@ from .logic import (
     parse_meteofrance,
     parse_meteofrance_station_names,
     parse_openwindmap,
+    recent_observations,
 )
 
 STATUS_OK = "ok"
@@ -112,6 +113,7 @@ class RafalesCoordinator(DataUpdateCoordinator[RafalesData]):
         self.session = async_get_clientsession(hass)
         self._mf_names: dict[str, str] = {}
         self._mf_names_at: datetime | None = None
+        self._mf_last: list[Observation] = []
         self._ffvl_beacons: Any = None
         self._ffvl_beacons_at: datetime | None = None
 
@@ -128,6 +130,10 @@ class RafalesCoordinator(DataUpdateCoordinator[RafalesData]):
     @property
     def gust_threshold(self) -> float:
         return float(self.settings.get(CONF_GUST_THRESHOLD, DEFAULT_GUST_THRESHOLD))
+
+    @property
+    def max_age(self) -> timedelta:
+        return timedelta(minutes=int(self.settings.get(CONF_MAX_AGE, DEFAULT_MAX_AGE)))
 
     @property
     def avg_threshold(self) -> float:
@@ -198,24 +204,24 @@ class RafalesCoordinator(DataUpdateCoordinator[RafalesData]):
             except SourceError as err:
                 LOGGER.debug("Liste des stations Météo-France indisponible : %s", err)
         # Le paquet national est publié par pas de 6 min, avec un peu de retard :
-        # on demande les derniers pas un par un, puis sans date en dernier recours.
+        # on demande les derniers pas un par un (la date est obligatoire).
         errors: list[str] = []
-        for date in [*meteofrance_slots(datetime.now(timezone.utc)), None]:
-            params = {"format": "json"}
-            if date:
-                params["date"] = date
+        for date in meteofrance_slots(datetime.now(timezone.utc)):
+            params = {"format": "json", "date": date}
             try:
                 payload = await self._get(URL_MF_OBS, params=params, headers=headers)
             except SourceError as err:
                 if "clé refusée" in str(err):
+                    self._mf_last = []
                     raise
-                errors.append(f"{date or 'sans date'} → {err}")
+                errors.append(f"{date} → {err}")
                 continue
             observations = parse_meteofrance(payload, self._mf_names)
             if observations:
+                self._mf_last = observations
                 return observations
-            errors.append(f"{date or 'sans date'} → aucune donnée")
-        raise SourceError(" | ".join(errors[-2:]))
+            errors.append(f"{date} → aucune donnée")
+        raise SourceError(" | ".join(errors))
 
     async def _fetch_infoclimat(self) -> list[Observation]:
         today = datetime.now(timezone.utc).date()
@@ -261,16 +267,21 @@ class RafalesCoordinator(DataUpdateCoordinator[RafalesData]):
             name: SourceStatus(STATUS_DISABLED) for name in fetchers
         }
         observations: list[Observation] = []
+        kept: list[Observation] = []
         for name, result in zip(enabled, results):
             if isinstance(result, BaseException):
                 message = str(result) if isinstance(result, SourceError) else repr(result)
                 LOGGER.warning("Source %s en échec : %s", name, message)
                 statuses[name] = SourceStatus(STATUS_ERROR, message)
+                if name == SOURCE_METEOFRANCE:
+                    # coupure courte : les dernières mesures servent tant qu'elles sont assez récentes
+                    kept = recent_observations(self._mf_last, self.max_age)
+                    observations.extend(kept)
                 continue
             observations.extend(result)
             statuses[name] = SourceStatus(STATUS_OK)
 
-        if enabled and all(statuses[n].status == STATUS_ERROR for n in enabled):
+        if enabled and not kept and all(statuses[n].status == STATUS_ERROR for n in enabled):
             raise UpdateFailed(
                 "Aucune source n'a répondu : "
                 + ", ".join(f"{n} ({statuses[n].message})" for n in enabled)
@@ -285,7 +296,7 @@ class RafalesCoordinator(DataUpdateCoordinator[RafalesData]):
             gust_threshold=self.gust_threshold,
             avg_threshold=self.avg_threshold,
             min_sources=int(self.settings.get(CONF_MIN_SOURCES, DEFAULT_MIN_SOURCES)),
-            max_age=timedelta(minutes=int(self.settings.get(CONF_MAX_AGE, DEFAULT_MAX_AGE))),
+            max_age=self.max_age,
             excluded=self.settings.get(CONF_EXCLUDED) or [],
         )
         for near in summary.nearby:
