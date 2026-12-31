@@ -30,7 +30,6 @@
 # Rafales Vents Live
 
 [![Release](https://img.shields.io/github/v/release/Marlboro62/ha-rafales-vents-live)](https://github.com/Marlboro62/ha-rafales-vents-live/releases)
-[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Licence](https://img.shields.io/github/license/Marlboro62/ha-rafales-vents-live)](LICENSE)
 [![Home Assistant 2024.11+](https://img.shields.io/badge/Home%20Assistant-2024.11%2B-41BDF5.svg)](https://www.home-assistant.io/)
@@ -77,10 +76,8 @@ Météo-France publie surtout des *prévisions* de vent. Rafales Vents Live lit 
 ## Installation
 
 ### Avec le Marketplace (recommandé)
-1. Dans le **Marketplace** de Home Assistant (HACS avant la 2026.11), cherchez **Rafales Vents Live** et installez-la.
+1. Dans le **Marketplace** de Home Assistant (appelé HACS avant la version 2026.11), cherchez **Rafales Vents Live** et installez-la.
 2. Redémarrez Home Assistant.
-
-Si l'intégration n'apparaît pas encore dans la recherche : menu ⋮ → **Dépôts personnalisés** → `https://github.com/Marlboro62/ha-rafales-vents-live`, catégorie **Intégration**.
 
 ### À la main
 Copiez `custom_components/rafales_live` dans le dossier `config/custom_components/` de Home Assistant, puis redémarrez.
