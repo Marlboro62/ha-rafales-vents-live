@@ -142,6 +142,12 @@ tiles_horizontal: true
 stations_open: false
 ```
 
+| Calme | Alerte |
+| --- | --- |
+| <img src="https://raw.githubusercontent.com/Marlboro62/ha-rafales-vents-live/main/images/carte-calme.png" alt="Calme" width="300"> | <img src="https://raw.githubusercontent.com/Marlboro62/ha-rafales-vents-live/main/images/carte-alerte.png" alt="Alerte" width="300"> |
+
+*Aperçus réalisés avec la démo et des valeurs fictives.*
+
 ## Carte de tableau de bord (cartes intégrées à Home Assistant)
 
 Le fichier [`examples/carte_tableau_de_bord.yaml`](examples/carte_tableau_de_bord.yaml) contient une carte prête à coller : tuile d'alerte, chiffres clés, carte des stations (`geo_location_sources: rafales_live`) et historique sur 24 h.
