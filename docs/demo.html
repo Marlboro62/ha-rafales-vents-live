@@ -36,7 +36,18 @@
 </main>
 <script>
   customElements.define("ha-card", class extends HTMLElement {});
-  customElements.define("ha-icon", class extends HTMLElement {});
+  customElements.define("ha-icon", class extends HTMLElement {
+    static get observedAttributes() { return ["icon"]; }
+    connectedCallback() { this._draw(); }
+    attributeChangedCallback() { this._draw(); }
+    _draw() { // icônes Material Design, fournies par Home Assistant en temps normal
+      const name = (this.getAttribute("icon") || "").replace(/^mdi:/, "");
+      if (!name) return;
+      const url = `https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/${name}.svg`;
+      this.style.cssText += `;display:inline-block;width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px);flex:none;` +
+        `background:currentColor;-webkit-mask:url(${url}) center/contain no-repeat;mask:url(${url}) center/contain no-repeat;`;
+    }
+  });
 </script>
 <script src="../custom_components/rafales_live/www/rafales-live-card.js"></script>
 <script>
